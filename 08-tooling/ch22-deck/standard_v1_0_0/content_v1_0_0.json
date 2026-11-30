@@ -1,0 +1,254 @@
+{
+ "slides": {
+  "7": {
+   "goal": "check the OCR engine",
+   "watch": "The engine is a separate program.",
+   "predict": "Is eng available?",
+   "first": "pytesseract only calls the Tesseract program; it asks for its version.",
+   "next": "get_languages() lists the installed language files: 22 here.",
+   "then": "eng is in the list; xyz is not.",
+   "compact": {
+    "first": "Ask for the version.",
+    "next": "22 languages.",
+    "then": "eng True; xyz False."
+   },
+   "watch_s": "Engine is separate.",
+   "predict_s": "Is eng there?"
+  },
+  "9": {
+   "goal": "read one line of text",
+   "watch": "The answer ends with a line break.",
+   "predict": "Is the reading exact?",
+   "first": "A picture with one line of text is drawn in memory.",
+   "next": "image_to_string() reads it and returns a str.",
+   "then": "The text ends with a line break; after strip() it equals the line.",
+   "compact": {
+    "first": "Draw one line.",
+    "next": "Returns a str.",
+    "then": "Strip, then equal."
+   },
+   "watch_s": "Line break at end.",
+   "predict_s": "Exact?"
+  },
+  "10": {
+   "goal": "read several lines",
+   "watch": "Blank lines can appear.",
+   "predict": "What type is the answer?",
+   "first": "The picture im holds three lines drawn one under the other.",
+   "next": "The answer is one str with line breaks.",
+   "then": "splitlines() gives the lines; a misread letter and an empty line show up.",
+   "compact": {
+    "first": "Three lines.",
+    "next": "One str.",
+    "then": "Misread, empty line."
+   },
+   "watch_s": "splitlines splits.",
+   "predict_s": "Answer type?"
+  },
+  "11": {
+   "goal": "read words with positions",
+   "watch": "Each word has a confidence.",
+   "predict": "Where is the word total?",
+   "first": "The picture im holds one line: Invoice 2026-114 total 482.50.",
+   "next": "image_to_data() returns lists in a dictionary.",
+   "then": "Each word comes with confidence 96 and its left and top position.",
+   "compact": {
+    "first": "One line of text.",
+    "next": "Lists in a dictionary.",
+    "then": "Confidence 96."
+   },
+   "watch_s": "Skip empty words.",
+   "predict_s": "Where is total?"
+  },
+  "15": {
+   "goal": "find the smallest readable size",
+   "watch": "Below a size the text is unreadable.",
+   "predict": "From which size does it read?",
+   "first": "page() draws the text at a pixel size and score() compares the reading with the truth.",
+   "next": "score() is a ratio between 0 and 1.",
+   "then": "Sizes 7 and 8 score 0.0; 9 scores 0.95 and 12 scores 1.0.",
+   "compact": {
+    "first": "page() draws text.",
+    "next": "score() gives a ratio.",
+    "then": "7, 8: 0.0; 12: 1.0."
+   },
+   "watch_s": "Size matters.",
+   "predict_s": "Readable from?"
+  },
+  "16": {
+   "goal": "find how crooked a page can be",
+   "watch": "A small tilt is read well.",
+   "predict": "At which angle does it fail?",
+   "first": "page() and score() are those of the size example.",
+   "next": "The page is tilted by different angles at size 24.",
+   "then": "Up to 6 degrees reads well; 9 degrees scores 0.0.",
+   "compact": {
+    "first": "Same helpers.",
+    "next": "Tilt the page.",
+    "then": "6 good; 9 fails."
+   },
+   "watch_s": "Tilt breaks reading.",
+   "predict_s": "Fails at?"
+  },
+  "17": {
+   "goal": "add noise to a page",
+   "watch": "Noise has a limit.",
+   "predict": "At which level does it fail?",
+   "first": "noisy() adds random values from minus s to s to every pixel.",
+   "next": "The generator is seeded, so the result is the same each run.",
+   "then": "Up to 100 reads perfectly; 105 scores 0.0.",
+   "compact": {
+    "first": "Random values per pixel.",
+    "next": "Seeded: repeatable.",
+    "then": "100 good; 105 fails."
+   },
+   "watch_s": "A sharp limit.",
+   "predict_s": "Fails at?"
+  },
+  "22": {
+   "goal": "clean a picture before reading",
+   "watch": "Each repair fixes one problem.",
+   "predict": "Which repair does not help?",
+   "first": "A tilted page is rotated back by the same angle.",
+   "next": "A small page is enlarged three times with LANCZOS.",
+   "then": "Turning the big picture black and white scores only 0.7.",
+   "compact": {
+    "first": "Rotate back.",
+    "next": "Enlarge 3 times.",
+    "then": "Black and white: 0.7."
+   },
+   "watch_s": "Repair what is wrong.",
+   "predict_s": "Which does not help?"
+  },
+  "23": {
+   "goal": "limit the characters read",
+   "watch": "A whitelist limits the alphabet.",
+   "predict": "What does the whitelist drop?",
+   "first": "The picture im holds the line: Call 555-0199 now: 2026.",
+   "next": "With no configuration the whole line is read.",
+   "then": "With --psm 7 and a digit whitelist only digits and dashes remain.",
+   "compact": {
+    "first": "One line of text.",
+    "next": "No config: whole line.",
+    "then": "Whitelist: digits."
+   },
+   "watch_s": "psm 7: one line.",
+   "predict_s": "What is dropped?"
+  },
+  "24": {
+   "goal": "read another language",
+   "watch": "lang= picks the language file.",
+   "predict": "What if the language is unknown?",
+   "first": "line() draws a text; each language is read as eng and as its own.",
+   "next": "ratio() compares the reading with the text.",
+   "then": "Reading as the own language gives 1.0; an unknown language raises TesseractError.",
+   "compact": {
+    "first": "Read twice.",
+    "next": "ratio compares.",
+    "then": "1.0 own; error unknown."
+   },
+   "watch_s": "Use lang=.",
+   "predict_s": "Unknown language?"
+  },
+  "28": {
+   "goal": "find the mistakes of a reading",
+   "watch": "The ratio is 0.86.",
+   "predict": "Which letters are confused?",
+   "first": "A reading with look-alike characters is compared with the truth.",
+   "next": "get_opcodes() lists what changed.",
+   "then": "I and l swap, 0 and O swap: four replacements, ratio 0.86.",
+   "compact": {
+    "first": "Truth and reading.",
+    "next": "get_opcodes lists changes.",
+    "then": "4 replacements."
+   },
+   "watch_s": "Look-alikes.",
+   "predict_s": "Confused?"
+  },
+  "29": {
+   "goal": "make a searchable PDF",
+   "watch": "The PDF holds the text.",
+   "predict": "What type is the result?",
+   "first": "image_to_pdf_or_hocr() returns the PDF as bytes.",
+   "next": "The bytes are written to a file.",
+   "then": "pdftotext reads the text back: both lines are found.",
+   "compact": {
+    "first": "Bytes, %PDF-.",
+    "next": "Write a file.",
+    "then": "pdftotext reads it."
+   },
+   "watch_s": "Text is searchable.",
+   "predict_s": "Result type?"
+  },
+  "30": {
+   "goal": "run NAPS2 from Python",
+   "watch": "The program may be missing.",
+   "predict": "What if NAPS2 is not found?",
+   "first": "The command is a list of arguments, joined only to print it.",
+   "next": "subprocess.run() starts the program with check=True.",
+   "then": "If it is not installed, FileNotFoundError names it.",
+   "compact": {
+    "first": "List of arguments.",
+    "next": "run with check.",
+    "then": "FileNotFoundError."
+   },
+   "watch_s": "Not installed here.",
+   "predict_s": "If missing?"
+  },
+  "34": {
+   "goal": "read text from the screen",
+   "watch": "Crop first, then read.",
+   "predict": "What size is the part?",
+   "first": "A Screen class draws a picture as a stand-in for a screenshot.",
+   "next": "crop() keeps the band with the text.",
+   "then": "The shot is 640 by 300; the part is 640 by 120.",
+   "compact": {
+    "first": "A stand-in screen.",
+    "next": "crop the band.",
+    "then": "640x300; 640x120."
+   },
+   "watch_s": "Crop then read.",
+   "predict_s": "Part size?"
+  },
+  "35": {
+   "goal": "scrape text from screens",
+   "watch": "The loop reads three screens.",
+   "predict": "How many lines are saved?",
+   "first": "screenshot(n) draws page n as a stand-in for a screenshot.",
+   "next": "Each screen is cropped, read and appended to output.txt.",
+   "then": "The file holds three lines, one per page.",
+   "compact": {
+    "first": "screenshot(n).",
+    "next": "crop, read, append.",
+    "then": "Three lines."
+   },
+   "watch_s": "Append mode.",
+   "predict_s": "Lines saved?"
+  }
+ },
+ "notes": {},
+ "titles": {},
+ "examples": {},
+ "stat": {},
+ "tables": {},
+ "cells": {},
+ "boxes": {},
+ "boxlabel": "IN SHORT",
+ "takeaways": {},
+ "replace": {},
+ "story": {},
+ "fresh": true,
+ "fit_code": true,
+ "merge_code": true,
+ "tile_font": "Consolas",
+ "code_font": {},
+ "row": [
+  17,
+  22,
+  28,
+  30,
+  34
+ ],
+ "connectors": {},
+ "resize": {}
+}
