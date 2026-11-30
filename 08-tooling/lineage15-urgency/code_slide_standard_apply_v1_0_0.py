@@ -54,9 +54,12 @@ def sp_text(id_, name, x, y, w, h, runs):
 
 
 def lc(t):
-    w = t.split(" ")[0]
-    if len(t) > 1 and t[0].isupper() and t[1].islower() and w not in ("Python", "Unicode", "Windows", "Linux", "Bitcoin", "Mac", "macOS", "Excel", "Word", "CSV", "JSON", "Google"): return t[0].lower() + t[1:]
-    return t
+    w = re.match(r"[A-Za-z]+", t)
+    if not w: return t
+    w = w.group(0)
+    keep = ("Python", "Unicode", "Windows", "Linux", "Bitcoin", "Mac", "macOS", "Excel", "Word", "CSV", "JSON", "Google", "True", "False", "None", "Boolean", "Booleans", "Guido", "ASCII", "Git", "GitHub", "Unix", "PEP", "I")
+    if w in keep or not w[0].isupper() or not (len(w) == 1 or w[1:].islower()): return t
+    return t[0].lower() + t[1:]
 
 
 def lines_needed(text, width_in, size_pt):
@@ -131,11 +134,18 @@ def apply(prs, content, chapter):
             if sh.name == "code" and sh.top < emu(0.90):
                 sh.top = emu(0.90)
         # 2. balloons
-        band_done = False
+        band_done = False; bal_done = False
         code_boxes = [sh for sh in s.shapes if sh.name == "code"]
         if need_bal and c.get("compact") and c.get("watch_s") and c.get("predict_s") and code_boxes:
             le = max((sh.left + sh.width) / IN for sh in code_boxes); cb = max((sh.top + sh.height) / IN for sh in code_boxes)
+            for sh in s.shapes:
+                if sh.name == "result label" and sh.width > emu(3.8): sh.width = emu(3.6)
             x0 = le + 0.12; bwid = 9.58 - x0; hb = cb - 0.9
+            h_try = hb
+            while h_try < 1.85:
+                h_try += 0.05
+                if S.free(bwid, h_try, [x0], y_from=0.9, y_to=0.9 + h_try + 0.02, step=0.01) is None or S.free(bwid, h_try, [x0], y_from=0.9, y_to=0.9 + h_try + 0.02, step=0.01)[1] > 0.92: break
+                hb = h_try
             fr = S.free(bwid, hb, [x0], y_from=0.9, y_to=0.9 + hb + 0.02, step=0.01) if bwid >= 3.0 and hb >= 1.35 else None
             if os.environ.get('DBG'): print('band', no, round(bwid,2), round(hb,2), fr)
             if fr is not None and fr[1] <= 0.92:
@@ -157,33 +167,44 @@ def apply(prs, content, chapter):
                 else:
                     lw = bwid - 0.45; bh = 0.42; rem = hb - 3 * bh - 3 * 0.05; hw = (bwid - 0.06) / 2
                     if rem < 0.5: bh = 0.40; rem = hb - 3 * bh - 3 * 0.05
+                    nfs, npad = 9.5, 0.06
+                    if rem < 0.42: bh = 0.36; rem = hb - 3 * bh - 3 * 0.05; nfs, npad = 9, 0.05
                     if os.environ.get('DBG'): print('narrow', no, lw, bh, rem, hw, [lines_needed(lab + ' ' + c['compact'][k], lw, 9.5) for lab, k in labs])
-                    if rem >= 0.42 and all(fit(lw, bh, 9.5, 0.06)(lab + " " + c["compact"][k]) for lab, k in labs) and fit(hw, rem, 9, 0.1)("Watch out: " + c["watch_s"]) and fit(hw, rem, 9, 0.1)("Predict first: " + c["predict_s"]):
+                    if rem < 0.42:
+                        bh = (hb - 0.1) / 3
+                        if bh >= 0.40 and all(fit(lw, bh, 9.5, 0.06)(lab + " " + c["compact"][k]) for lab, k in labs):
+                            for k, (label, key) in enumerate(labs):
+                                y = 0.9 + k * (bh + 0.05)
+                                tree.append(sp_oval(S.nid(), x0 + 0.05, y + bh / 2 - 0.15, 0.30, str(k + 1)))
+                                tree.append(sp_round(S.nid(), "balloon", x0 + 0.45, y, lw, bh, "FFF4E0", "D9822B", [run(label + " ", 9.5, "B7791F", bold=True), run(lc(c["compact"][key]), 9.5, "1F2933")], adj=18000, lins=109728))
+                            bal_done = True
+                    if rem >= 0.42 and all(fit(lw, bh, nfs, npad)(lab + " " + c["compact"][k]) for lab, k in labs) and fit(hw, rem, 9, 0.1)("Watch out: " + c["watch_s"]) and fit(hw, rem, 9, 0.1)("Predict first: " + c["predict_s"]):
                         for k, (label, key) in enumerate(labs):
                             y = 0.9 + k * (bh + 0.05)
                             tree.append(sp_oval(S.nid(), x0 + 0.05, y + bh / 2 - 0.15, 0.30, str(k + 1)))
-                            tree.append(sp_round(S.nid(), "balloon", x0 + 0.45, y, lw, bh, "FFF4E0", "D9822B", [run(label + " ", 9.5, "B7791F", bold=True), run(lc(c["compact"][key]), 9.5, "1F2933")], adj=18000, lins=109728))
+                            tree.append(sp_round(S.nid(), "balloon", x0 + 0.45, y, lw, bh, "FFF4E0", "D9822B", [run(label + " ", nfs, "B7791F", bold=True), run(lc(c["compact"][key]), nfs, "1F2933")], adj=18000, lins=109728))
                         yb = 0.9 + 3 * (bh + 0.05)
                         tree.append(sp_round(S.nid(), "watch out", x0, yb, hw, rem, "FBE3DC", None, [run("Watch out: " + c["watch_s"], 9, "1F2933", font="Trebuchet MS")]))
                         tree.append(sp_round(S.nid(), "predict first", x0 + hw + 0.06, yb, hw, rem, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")]))
                         band_done = True
-        if band_done:
+        if band_done or bal_done:
             pass
         elif need_bal:
             code_boxes = [sh for sh in s.shapes if sh.name == "code"]
             left_end = max((sh.left + sh.width) / IN for sh in code_boxes)
-            bw = min(5.35, left_end - 0.55) if left_end - 0.55 > 3.0 else 5.35
-            sizes = [(0.80, 12), (0.72, 11.5), (0.66, 11), (0.60, 10.5), (0.54, 10), (0.48, 10), (0.44, 9.5)]
+            bw = min(5.35, left_end - 0.75) if left_end - 0.75 > 3.0 else 5.35
+            sizes = [(0.80, 12), (0.72, 11.5), (0.66, 11), (0.60, 10.5), (0.54, 10), (0.48, 10), (0.44, 9.5), (0.40, 9.5), (0.36, 9)]
             placed = False
             texts = [{k: c[k] for k in ("first", "next", "then")}]
             if c.get("compact"): texts.append(c["compact"])
             code_bottom = max((sh.top + sh.height) / IN for sh in code_boxes)
             # left: under the code; right: under the result visuals (compact texts only, in a column of 3.25 in)
             mx = left_end + 0.62
-            places = [("left", bw, [0.80], sizes)]
-            if 9.55 - mx >= 2.6: places.append(("mid", 9.55 - mx, [mx], sizes))
-            if c.get("compact"): places.append(("right", 3.25 - 0.5, [6.85], [(0.50, 9.5), (0.44, 9.5)]))
-            for side, w_, xs_, szs in places:
+            places = [("left", bw, [0.80], sizes, 0.46 if c.get("watch_s") else 0.0)]
+            if 9.55 - mx >= 2.6: places.append(("mid", 9.55 - mx, [mx], sizes, 0.0))
+            if c.get("compact"): places.append(("right", 3.25 - 0.5, [6.85], [(0.50, 9.5), (0.44, 9.5)], 0.0))
+            places.append(("left", bw, [0.80], sizes, 0.0))
+            for side, w_, xs_, szs, rsv in places:
                 for h, fs in szs:
                     for tx in texts:
                         if side == "right" and tx is texts[0]: continue
@@ -192,7 +213,7 @@ def apply(prs, content, chapter):
                         extra = []; pos = []; ok = True
                         for k in range(3):
                             yf = (code_bottom + 0.08) if side == "left" else 0.9
-                            f = S.free(w_, h, xs_, y_to=5.0, y_from=yf, extra=extra)
+                            f = S.free(w_, h, xs_, y_to=5.0 - rsv, y_from=yf, extra=extra)
                             if f is None: ok = False; break
                             pos.append(f); extra.append((f[0] - 0.45, f[1], f[0] + w_, f[1] + h, "tmp"))
                         if ok:
@@ -242,22 +263,50 @@ def apply(prs, content, chapter):
         wtext = "Watch out: " + c["watch"]; wfs = 9.5
         if not wb and c.get("watch_s"):
             wtext = "Watch out: " + c["watch_s"]; wfs = 9
-            wb = S.free(4.5, 0.34, [0.40], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
-            if wb: wh = 0.34; ww = 4.5
+            for sw in (2.3, 2.6, 3.0, 3.5, 4.0, 4.5):
+                if lines_needed(wtext, sw, 9) > 1: continue
+                wb = S.free(sw, 0.34, [0.40, 4.9, 5.0], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                if wb: wh = 0.34; ww = sw; break
         if not wb:
             if os.environ.get("DBG"): print([tuple(round(v,2) if isinstance(v,float) else v for v in b) for b in S.boxes()])
             failed.append((no, "no free place for the watch-out box")); continue
         tree.append(sp_round(S.nid(), "watch out", wb[0], wb[1], ww, wh, "FBE3DC", None, [run(wtext, wfs, "1F2933", font="Trebuchet MS")]))
+        pplaced = False
         if c.get("predict"):
             for h, pw, pxs in ((0.50, 3.25, [6.35, 5.8, 0.40]), (0.42, 3.25, [6.35, 5.8, 0.40]), (0.46, 4.55, [5.05, 0.40]), (0.40, 4.55, [5.05, 0.40])):
                 pb = S.free(pw, h, pxs, y_from=0.9, y_to=5.12, step=0.01)
                 if pb:
                     tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], pw, h, "DDF0F1", None, [run("Predict first: " + c["predict"], 9.5, "1F2933")]))
-                    break
+                    pplaced = True; break
             else:
                 if c.get("predict_s"):
-                    pb = S.free(4.5, 0.34, [5.05, 0.40], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
-                    if pb: tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], 4.5, 0.34, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")]))
+                    for sw in (2.3, 2.6, 3.0, 3.5, 4.0, 4.5):
+                        if lines_needed("Predict first: " + c["predict_s"], sw, 9) > 1: continue
+                        pb = S.free(sw, 0.34, [wb[0] + ww + 0.08, 5.05, 3.5, 0.40, 7.3, 4.9], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                        if pb:
+                            tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], sw, 0.34, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")])); pplaced = True; break
+        if c.get("predict") and not pplaced and c.get("watch_s") and c.get("predict_s"):
+            # the wide watch-out box left no room for the predict box: both go one line each into the free strip
+            for sh in list(s.shapes):
+                if sh.name == "watch out": tree.remove(sh._element)
+            wb2 = None
+            for sw in (2.3, 2.6, 3.0, 3.5, 4.0, 4.5):
+                L = lines_needed("Watch out: " + c["watch_s"], sw, 9)
+                if L > 2: continue
+                hh = 0.34 if L == 1 else 0.44
+                wb2 = S.free(sw, hh, [0.40, 4.9, 5.0], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                if wb2: break
+            if wb2:
+                tree.append(sp_round(S.nid(), "watch out", wb2[0], wb2[1], sw, hh, "FBE3DC", None, [run("Watch out: " + c["watch_s"], 9, "1F2933", font="Trebuchet MS")]))
+                for pw_ in (1.8, 2.0, 2.3, 2.6, 3.0, 3.5, 4.0, 4.5):
+                    L = lines_needed("Predict first: " + c["predict_s"], pw_, 9)
+                    if L > 2: continue
+                    ph = 0.34 if L == 1 else 0.44
+                    pb = S.free(pw_, ph, [wb2[0] + sw + 0.08, 5.05, 3.5, 0.40, 7.3, 4.9], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                    if pb:
+                        tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], pw_, ph, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")])); pplaced = True; break
+            if os.environ.get("DBG") and not pplaced: print("PRED", no, wb2, [tuple(round(v,2) if isinstance(v,float) else v for v in b) for b in S.boxes() if b[3] > 3.0])
+            if not pplaced: failed.append((no, "no free place for the predict box")); continue
         # output captions set in Courier are prose, not code: they take the body font so only code stays monospace
         for sh in s.shapes:
             if sh.name != "code" and sh.has_text_frame and any(r.font.name == "Courier New" for pa in sh.text_frame.paragraphs for r in pa.runs):
