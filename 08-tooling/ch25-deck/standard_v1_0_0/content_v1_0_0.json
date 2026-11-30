@@ -1,0 +1,304 @@
+{
+ "slides": {
+  "7": {
+   "goal": "start a second thread",
+   "watch": "The main thread keeps going.",
+   "predict": "Which line prints first after start()?",
+   "first": "A thread is made with a target function and started.",
+   "next": "The main program prints End of program before the thread wakes up.",
+   "then": "join() waits for the thread; the helper thread has its own name and active_count is 2.",
+   "compact": {
+    "first": "target and start().",
+    "next": "Main goes on.",
+    "then": "join() waits."
+   },
+   "watch_s": "Thread-2 (f).",
+   "predict_s": "First after start()?"
+  },
+  "8": {
+   "goal": "pass arguments to a thread",
+   "watch": "args is a list, kwargs a dictionary.",
+   "predict": "Is the thread alive afterwards?",
+   "first": "args holds the positional arguments; kwargs holds the named ones.",
+   "next": "The sep value changes how print joins the words.",
+   "then": "A call written as the target runs at once, not in a thread; alive is False.",
+   "compact": {
+    "first": "args and kwargs.",
+    "next": "sep changes output.",
+    "then": "Call runs at once."
+   },
+   "watch_s": "Pass the function.",
+   "predict_s": "Alive afterwards?"
+  },
+  "9": {
+   "goal": "start a thread only once",
+   "watch": "A second start() raises RuntimeError.",
+   "predict": "Where does a thread error go?",
+   "first": "A finished thread cannot be started again.",
+   "next": "RuntimeError says threads can only be started once.",
+   "then": "An error inside a thread goes to the hook; the main thread continues.",
+   "compact": {
+    "first": "One start only.",
+    "next": "RuntimeError.",
+    "then": "Hook gets the error."
+   },
+   "watch_s": "Main continues.",
+   "predict_s": "Where does it go?"
+  },
+  "10": {
+   "goal": "wait with join()",
+   "watch": "join() can have a timeout.",
+   "predict": "What does join(0.1) return?",
+   "first": "A thread sleeps for 0.6 seconds; join(0.1) waits at most 0.1.",
+   "next": "It returns None while the thread is still alive.",
+   "then": "join() without a limit waits to the end; a thread never started cannot be joined.",
+   "compact": {
+    "first": "Thread sleeps 0.6.",
+    "next": "join(0.1): None.",
+    "then": "Not started: error."
+   },
+   "watch_s": "Timeout gives None.",
+   "predict_s": "join(0.1) returns?"
+  },
+  "11": {
+   "goal": "end the program with daemon threads",
+   "watch": "A daemon thread does not keep the program alive.",
+   "predict": "Does late print?",
+   "first": "A child program starts a thread with daemon True and with False.",
+   "next": "With True only end is printed; with False late is printed too.",
+   "then": "The daemon flag cannot be set on a thread that is running.",
+   "compact": {
+    "first": "Two child programs.",
+    "next": "True: end only.",
+    "then": "Running: RuntimeError."
+   },
+   "watch_s": "Daemon is set before.",
+   "predict_s": "Does late print?"
+  },
+  "15": {
+   "goal": "see the listing that never starts",
+   "watch": "Created is not started.",
+   "predict": "How many pages were requested?",
+   "first": "Fourteen threads are created for ranges of ten comics each.",
+   "next": "Only join() is called; no thread was started.",
+   "then": "join() raises RuntimeError and no page was requested.",
+   "compact": {
+    "first": "14 threads created.",
+    "next": "join without start.",
+    "then": "0 pages requested."
+   },
+   "watch_s": "Forgot start().",
+   "predict_s": "Pages requested?"
+  },
+  "16": {
+   "goal": "start the threads and find the gaps",
+   "watch": "The listing skips every tenth comic.",
+   "predict": "How many were never requested?",
+   "first": "Each thread gets a range of ten, but the ranges start at i.",
+   "next": "start() and join() run all fourteen threads.",
+   "then": "125 pages were requested; 14 were never requested: 9, 19, 29 and so on.",
+   "compact": {
+    "first": "Ranges of ten.",
+    "next": "start and join.",
+    "then": "125; 14 missing."
+   },
+   "watch_s": "Off by one.",
+   "predict_s": "Never requested?"
+  },
+  "20": {
+   "goal": "see a race with and without a lock",
+   "watch": "Both threads read 0.",
+   "predict": "What is the result without a lock?",
+   "first": "Two threads each read a number, wait and write it plus one.",
+   "next": "Without a lock both read 0 and both write 1.",
+   "then": "With a lock the read and the write are one step: the result is 2.",
+   "compact": {
+    "first": "Read, wait, write.",
+    "next": "No lock: 1.",
+    "then": "Lock: 2."
+   },
+   "watch_s": "A race condition.",
+   "predict_s": "Result without lock?"
+  },
+  "21": {
+   "goal": "count safely with a lock",
+   "watch": "with lk makes it one step.",
+   "predict": "Can a Lock be taken twice?",
+   "first": "Four threads add 1 a hundred thousand times each, always inside a lock.",
+   "next": "The total is exactly 400000.",
+   "then": "A Lock cannot be taken again by its owner; an RLock can.",
+   "compact": {
+    "first": "with lk: add.",
+    "next": "400000 exactly.",
+    "then": "Lock: False; RLock: True."
+   },
+   "watch_s": "Use with.",
+   "predict_s": "Lock twice?"
+  },
+  "22": {
+   "goal": "see a deadlock",
+   "watch": "Opposite order waits for ever.",
+   "predict": "Are the threads alive?",
+   "first": "Two locks are taken in opposite orders by two threads.",
+   "next": "Each thread holds one lock and waits for the other.",
+   "then": "After 0.5 seconds both threads are still alive.",
+   "compact": {
+    "first": "Opposite orders.",
+    "next": "Each waits for the other.",
+    "then": "Both alive."
+   },
+   "watch_s": "Same order avoids it.",
+   "predict_s": "Alive?"
+  },
+  "24": {
+   "goal": "limit threads with a semaphore",
+   "watch": "The limit is the number of places.",
+   "predict": "How many get in at once?",
+   "first": "A BoundedSemaphore lets only a given number of threads in.",
+   "next": "Six threads try; the most inside at once is counted.",
+   "then": "Semaphore of 2 lets 2 in; a semaphore of 6 lets all 6 in.",
+   "compact": {
+    "first": "Limit of places.",
+    "next": "Six try.",
+    "then": "2 and 6."
+   },
+   "watch_s": "Count the maximum.",
+   "predict_s": "Most inside?"
+  },
+  "25": {
+   "goal": "hand over items and signal",
+   "watch": "A queue hands items over in order.",
+   "predict": "What does wait() do?",
+   "first": "A consumer thread reads from a queue until it gets None.",
+   "next": "The five items arrive in order: 0 to 4.",
+   "then": "An Event makes a thread wait until set() is called; before set() nothing is seen.",
+   "compact": {
+    "first": "Consumer reads queue.",
+    "next": "Items in order.",
+    "then": "Event: wait, then woke."
+   },
+   "watch_s": "None ends it.",
+   "predict_s": "wait() does?"
+  },
+  "29": {
+   "goal": "collect results from a pool",
+   "watch": "map keeps the input order.",
+   "predict": "Which order does as_completed give?",
+   "first": "A pool of three threads runs f, which sleeps less for bigger n.",
+   "next": "map returns the results in input order: 0, 1, 2.",
+   "then": "as_completed gives the finished order: 2, 1, 0; names and the default size follow.",
+   "compact": {
+    "first": "Pool of three.",
+    "next": "map: input order.",
+    "then": "as_completed: 2, 1, 0."
+   },
+   "watch_s": "CPUs set default.",
+   "predict_s": "as_completed order?"
+  },
+  "30": {
+   "goal": "get an error from a Future",
+   "watch": "The error waits in the Future.",
+   "predict": "What does result() do?",
+   "first": "A task that raises is submitted to a pool.",
+   "next": "exception() returns the error; result() raises it again.",
+   "then": "shutdown with cancel_futures cancels 4 of 5 waiting tasks; 1 ran.",
+   "compact": {
+    "first": "Task raises.",
+    "next": "exception(); result().",
+    "then": "4 cancelled; 1 ran."
+   },
+   "watch_s": "Error is kept.",
+   "predict_s": "result() does?"
+  },
+  "35": {
+   "goal": "ask whether the GIL is on",
+   "watch": "The standard build has the lock.",
+   "predict": "What does free-threaded print?",
+   "first": "sys._is_gil_enabled() tells whether the lock is on.",
+   "next": "The standard build prints True; its flag is 0.",
+   "then": "A free-threaded build prints False; PYTHON_GIL=1 turns it on.",
+   "compact": {
+    "first": "Ask the flag.",
+    "next": "Standard: True.",
+    "then": "Free-threaded: False."
+   },
+   "watch_s": "Env var sets it.",
+   "predict_s": "Free-threaded prints?"
+  },
+  "36": {
+   "goal": "compare a process with a thread",
+   "watch": "A process has its own copy.",
+   "predict": "Which one changes d?",
+   "first": "A child process and a thread each update the same dictionary.",
+   "next": "The child process changes its own copy; the thread changes d to 99.",
+   "then": "The start method here is forkserver; poll() is None while the child runs.",
+   "compact": {
+    "first": "Process and thread.",
+    "next": "Process: own copy.",
+    "then": "Thread: shared."
+   },
+   "watch_s": "poll() None.",
+   "predict_s": "Which changes d?"
+  },
+  "37": {
+   "goal": "overlap waiting with asyncio",
+   "watch": "await lets others run.",
+   "predict": "Which version is fast?",
+   "first": "Five tasks each wait 0.2 seconds, with await and with time.sleep.",
+   "next": "With await they finish under 0.6 seconds; time.sleep blocks the loop.",
+   "then": "asyncio.to_thread() puts a blocking call in a thread: under 0.6 seconds again.",
+   "compact": {
+    "first": "await versus sleep.",
+    "next": "await: fast.",
+    "then": "to_thread: fast."
+   },
+   "watch_s": "Blocking stops all.",
+   "predict_s": "Which is fast?"
+  }
+ },
+ "notes": {},
+ "titles": {},
+ "examples": {},
+ "stat": {},
+ "tables": {},
+ "cells": {},
+ "boxes": {},
+ "boxlabel": "IN SHORT",
+ "takeaways": {},
+ "replace": {},
+ "story": {},
+ "fresh": true,
+ "fit_code": true,
+ "merge_code": true,
+ "tile_font": "Consolas",
+ "code_font": {},
+ "row": [
+  16
+ ],
+ "connectors": {},
+ "resize": {
+  "16": [
+   [
+    "frame",
+    1.13,
+    1.95
+   ],
+   [
+    "result picture",
+    1.16,
+    1.89
+   ],
+   [
+    "visual note",
+    3.1,
+    0.22
+   ],
+   [
+    "table",
+    3.34,
+    0.46,
+    6
+   ]
+  ]
+ }
+}
