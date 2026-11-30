@@ -3,7 +3,7 @@
 existing page builder (sen0414_ch02_page_build_v4_18_5.py, the generic builder over chapter number), then applies the meta clean of page_meta_clean_v1_0_0 and writes the page as the
 next version of the chapter. The page data is copied to the next version under its own name (data unchanged; the version in the file is raised).
 CME standards files are read from a scratch folder holding the files at the digests the page data records (recovered from the CME history by digest, because the pinned commit is not in the clone).
-Usage: page_rebuild_v1_1_1.py NN [--data-ready]"""
+Usage: page_rebuild_v1_1_1.py NN [--data-ready] [--keep-ontology]"""
 import glob, json, os, re, shutil, subprocess, sys
 R = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 T = os.path.join(R, "08-tooling"); sys.path.insert(0, T)
@@ -35,7 +35,7 @@ scr = f"/tmp/rb_{nn}"; shutil.rmtree(scr, ignore_errors=True); os.makedirs(scr)
 oldh = open(pages[-1], encoding="utf8").read()
 names = dict(re.findall(r'data-kind="chapter" data-name="sen0414_ch\d\d_(domain_tbox|domain_abox|document)_v([\d_]+)\.ttl"', oldh))
 names.update(dict(re.findall(r'data-kind="research" data-name="sen0414_ch\d\d_(research)_v([\d_]+)\.ttl"', oldh)))
-if READY:
+if READY and "--keep-ontology" not in sys.argv:   # --keep-ontology: the page keeps the ontology files its latest version carries (a chapter whose newest files were never put on a page)
     for part in ("domain_tbox", "domain_abox", "document", "research"):
         fs = sorted(glob.glob(f"{R}/03-materials/{ch}/rdodi/sen0414_{ch}_{part}_v*.ttl"), key=sv); names[part] = re.findall(r"_v([\d_]+)\.ttl", fs[-1])[0]
 pinv = ",".join("%s=%s" % (k, names[k]) for k in ("domain_tbox", "domain_abox", "document", "research"))

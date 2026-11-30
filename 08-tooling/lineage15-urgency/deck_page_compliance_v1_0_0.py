@@ -47,14 +47,15 @@ def page_info(path):
         i = s.find('"%s": [' % key)
         if i < 0: return []
         return json.JSONDecoder().raw_decode(s[s.index("[", i):])[0]
-    ex = arr("examples")
-    if not ex:  # newer pages carry code as a chapter-code manifest
+    ex = arr("examples"); ex0 = ex
+    if True:  # newer pages carry code as a chapter-code manifest; it is used when it holds more examples than the page list
         i = s.find('"chaptercode": {')
         if i >= 0:
             cc = json.JSONDecoder().raw_decode(s[s.index("{", i):])[0]
             f = os.path.join(ROOT, cc.get("file", ""))
             ex = cc["examples"] if isinstance(cc.get("examples"), list) else (json.load(open(f)) if os.path.exists(f) else [])
             if isinstance(ex, dict): ex = ex.get("examples", [])
+            ex = ex if len(ex) >= len(ex0) else ex0
     return arr("lecture"), ex, s
 
 def main():

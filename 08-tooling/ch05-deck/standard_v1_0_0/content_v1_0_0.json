@@ -1,0 +1,564 @@
+{
+ "slides": {
+  "8": {
+   "goal": "refuse a bad call with raise",
+   "watch": "Each check runs before the drawing lines, so a bad value stops the function early.",
+   "predict": "Which calls raise, and which one prints the box?",
+   "first": "raise stops the function and hands an exception with a message to the caller.",
+   "next": "A function that cannot do its job should say so, not return a wrong result.",
+   "then": "Three bad calls raise with their messages; the good call prints the box.",
+   "compact": {
+    "first": "raise stops the function.",
+    "next": "Say so, do not guess.",
+    "then": "Three raise; one prints."
+   },
+   "watch_s": "Checks run first.",
+   "predict_s": "Which calls raise?",
+   "notes": "The function box_print checks its three arguments before it draws anything. The symbol must be one character, and the width and height must each be greater than 2. A failed check stops the function with raise and an Exception that carries a message saying what was wrong. A good call passes all three checks and prints the top edge, the middle rows and the bottom edge as one box. The table lists four calls: three raise and one prints the box. Remember that raise stops a function at once and tells the caller why. Connect this with the next slide, which shows what the exception object contains."
+  },
+  "10": {
+   "goal": "read the exception object",
+   "watch": "A ValueError is caught by except Exception, because it is a kind of Exception.",
+   "predict": "What does the second block print?",
+   "first": "The message given to Exception is kept in args, and str(err) gives it back.",
+   "next": "An except clause catches by class, so the class decides which handler runs.",
+   "then": "ValueError is a more specific class of Exception, so the same clause catches it.",
+   "compact": {
+    "first": "The message is in args.",
+    "next": "Catch by class.",
+    "then": "A subclass is caught too."
+   },
+   "watch_s": "A subclass is still an Exception.",
+   "predict_s": "What prints second?",
+   "notes": "The first block raises an Exception with a message and catches it as err. The line shows the class name, the args tuple that holds the message and the message as text. The second block raises a ValueError, which is a more specific class, and the same except Exception clause catches it, because a ValueError is also an Exception. The tree in the picture shows this family of classes. Remember that an exception is an object with a class, args and a message. Connect this with the traceback on the next slides, which shows where an exception has passed."
+  },
+  "12": {
+   "goal": "follow an exception up the calls",
+   "watch": "Nobody inside load or read_age claims the error, so it climbs to the try.",
+   "predict": "Which function names does the list show?",
+   "first": "load calls read_age, and read_age turns the text into a number with int.",
+   "next": "The text 'abc' is not a number, so int raises a ValueError.",
+   "then": "No function inside claims it, so the error climbs to the try and the traceback lists the calls.",
+   "compact": {
+    "first": "load calls read_age.",
+    "next": "int raises a ValueError.",
+    "then": "It climbs to the try."
+   },
+   "watch_s": "Nobody claims the error.",
+   "predict_s": "Which names are listed?",
+   "notes": "The function load calls read_age, and read_age turns the text into a number with int. The text 'abc' is not a number, so int raises a ValueError. No function inside claims it, so the error climbs back through the calls until the try at the bottom catches it. The printed list holds the names of the frames the error passed, outermost first. Remember that the traceback is the report of that climb: the last entry is where the error happened and the earlier ones are the callers. Connect this with the call stack of chapter 4."
+  },
+  "14": {
+   "goal": "add context to an error",
+   "watch": "The inner except raises the same error again, so the outer except still catches it.",
+   "predict": "What does __notes__ hold?",
+   "first": "add_note attaches a short text to an exception object.",
+   "next": "The code that fails often does not know the bigger task, but a caller higher up does.",
+   "then": "The note is kept in __notes__, and the formatted report prints it right after the error message.",
+   "compact": {
+    "first": "A note is attached.",
+    "next": "A caller adds context.",
+    "then": "__notes__ keeps it."
+   },
+   "watch_s": "The same error is raised again.",
+   "predict_s": "What does __notes__ hold?",
+   "notes": "The inner except catches the ValueError from int('x'), adds the note 'while reading the age field' and raises the same error again. The outer except then catches it and prints the notes, which are kept in __notes__, and the last line of the formatted report. The code that fails often does not know the bigger task, whereas a caller higher up does, so it can add that context before the error goes on. Remember that add_note sends context along with the error. Connect this with the traceback, which names the calls, while a note says what they were doing."
+  },
+  "18": {
+   "goal": "state a belief with assert",
+   "watch": "The assert prints nothing when it holds and raises when the list is reversed.",
+   "predict": "What does the second assert print?",
+   "first": "After sort the first age cannot be larger than the last.",
+   "next": "An assert states that belief and stays silent while it holds.",
+   "then": "A reversed list breaks the belief, so assert raises an AssertionError with an empty message.",
+   "compact": {
+    "first": "A belief about sorted data.",
+    "next": "Silent while true.",
+    "then": "Reversed list: AssertionError."
+   },
+   "watch_s": "Silent when it holds.",
+   "predict_s": "What does it print?",
+   "notes": "The list of ages is sorted, so the first age cannot be larger than the last, and the assert states that belief. It stays silent and the program prints sorted: ok. The list is then reversed, which breaks the belief, and the assert raises an AssertionError with an empty message. An AssertionError is an ordinary exception, so the demonstration can catch it. In a real program you usually do not catch it, because it signals a bug in your own code. Remember that an assert states what must be true. Connect this with the next slide, which separates assert from raise."
+  },
+  "20": {
+   "goal": "choose assert or raise",
+   "watch": "An empty list is a user mistake; a negative total could only be our own bug.",
+   "predict": "Which call fires which statement?",
+   "first": "An empty list is a mistake the user can make, so the function raises a ValueError.",
+   "next": "A negative total can only come from our own bug, so it is asserted.",
+   "then": "The message after the comma becomes the text of the AssertionError, built only when the check fails.",
+   "compact": {
+    "first": "User mistake: raise.",
+    "next": "Own bug: assert.",
+    "then": "The message is built on failure."
+   },
+   "watch_s": "Who could cause it?",
+   "predict_s": "Which one fires?",
+   "notes": "The function average has two checks. An empty list is a mistake that the user can make, so the function raises a ValueError. A negative total can only come from a bug in our own code, so the function asserts it, with a message that is built only when the check fails. The three calls show a good list, an empty list and a list whose sum breaks the assertion. Remember the rule: raise for the user, assert for the programmer. Connect this with the next slide, which shows that an assert can be removed completely."
+  },
+  "22": {
+   "goal": "see assert disappear",
+   "watch": "The same text is compiled twice; only the second compile has no assert.",
+   "predict": "What prints for the optimized compile?",
+   "first": "A normal run raises the AssertionError at the assert line.",
+   "next": "The next line is never reached in a normal run.",
+   "then": "Compiled with optimization, as under python -O, the program has no assert and reaches the next line.",
+   "compact": {
+    "first": "Normal: it raises.",
+    "next": "The next line is skipped.",
+    "then": "With -O the assert is gone."
+   },
+   "watch_s": "One text, two compiles.",
+   "predict_s": "What prints with -O?",
+   "notes": "The text holds an assert that always fails, followed by a print. A normal compile raises the AssertionError at the assert line, so the print is never reached. Compiled with optimize set to 1, as under python -O, the assert is removed and the next line runs. The last line shows __debug__, which tells a program whether asserts are active. Remember that an assert must never be the only guard of something the program really needs, such as the check of what a user typed. Connect this with the previous slide, where raise protects the user and assert protects the programmer."
+  },
+  "28": {
+   "goal": "read the five levels as numbers",
+   "watch": "The same names compare as numbers and turn back into names.",
+   "predict": "What does getLevelName(30) return?",
+   "first": "Each level is a name with a number: 10, 20, 30, 40 and 50.",
+   "next": "A higher number means a more serious message.",
+   "then": "Levels compare as numbers, and getLevelName turns a number back into its name.",
+   "compact": {
+    "first": "Five names, five numbers.",
+    "next": "Higher is more serious.",
+    "then": "Numbers compare and convert."
+   },
+   "watch_s": "Names carry numbers.",
+   "predict_s": "What is level 30?",
+   "notes": "The first line prints the five level names with their numbers: DEBUG is 10, INFO 20, WARNING 30, ERROR 40 and CRITICAL 50. The chart draws the same five numbers as bars. The second line shows that levels compare like numbers, so WARNING is greater than INFO, and that getLevelName turns the number 30 back into its name. Remember that a higher number means a more serious message. Connect this with the next slide, where a threshold uses these numbers to decide which messages are written."
+  },
+  "30": {
+   "goal": "choose what you hear",
+   "watch": "DEBUG is below the INFO threshold, so four of the five lines appear.",
+   "predict": "Which of the five calls are printed?",
+   "first": "cfg gathers the format, the place to write and force=True.",
+   "next": "basicConfig sets the threshold once for the whole program.",
+   "then": "Only messages at the threshold or above are printed, and no call has to be deleted.",
+   "compact": {
+    "first": "cfg gathers the options.",
+    "next": "The threshold is set once.",
+    "then": "Lower levels are hidden."
+   },
+   "watch_s": "DEBUG is below INFO.",
+   "predict_s": "Which are printed?",
+   "notes": "The variable cfg gathers the format, the place to write the lines and force=True, and basicConfig adds the threshold INFO. Five calls follow, one per level. Only the messages at the threshold or above are printed, so four lines appear and the DEBUG line is hidden, without any call being deleted. The option force=True replaces an earlier set-up, so the example behaves the same on the page. The chart shows how many messages each threshold lets through. Remember that the threshold hides the lower levels. Connect this with the previous slide, which gave the levels their numbers."
+  },
+  "32": {
+   "goal": "lay out one log line",
+   "watch": "The record is built by hand with a fixed time, so the line is always the same.",
+   "predict": "Which fields appear in the line?",
+   "first": "The format string names the fields of a line: the time, the level and the message.",
+   "next": "A fixed layout lets you search, sort and compare log lines later.",
+   "then": "Here the time is shown in UTC, and the placeholders are filled from a record built by hand.",
+   "compact": {
+    "first": "Fields are named.",
+    "next": "A fixed layout helps.",
+    "then": "Placeholders are filled."
+   },
+   "watch_s": "The time is fixed.",
+   "predict_s": "Which fields appear?",
+   "notes": "The format string names the fields of one log line: the time, the level and the message. A formatter replaces each placeholder with its value. To keep the result fixed, the record is built by hand with a fixed time, and the time is shown in UTC; in a real program logging builds the record for you. The printed line reads 2026-09-21 14:13 - WARNING - disk is 91% full. Remember that the format string chooses the fields of each line and that the time tells you when each thing happened. Connect this with the destination on the next slide."
+  },
+  "34": {
+   "goal": "keep evidence on disk",
+   "watch": "Nothing is printed while the program runs; the file holds both lines.",
+   "predict": "What does the last line print?",
+   "first": "The named parameter filename sends every message to a text file instead of the screen.",
+   "next": "A file keeps the evidence after the program has ended.",
+   "then": "Reading the file afterwards shows both messages, including the DEBUG line.",
+   "compact": {
+    "first": "filename names the file.",
+    "next": "The file outlives the run.",
+    "then": "Both lines are in the file."
+   },
+   "watch_s": "Nothing on the screen.",
+   "predict_s": "What does the file hold?",
+   "notes": "The named parameter filename sends every message to a text file instead of the screen. A temporary folder keeps the demonstration clean. While the program runs nothing appears on the screen, and reading the file afterwards shows both messages in the same format, including the DEBUG line, because the level is DEBUG. A file keeps the evidence after the program has ended, so you can read what happened long after the window closed. Remember that filename= sends the log to a file. Connect this with the next slide, which switches logging off without removing the calls."
+  },
+  "36": {
+   "goal": "silence logging without deleting",
+   "watch": "Four calls are made; the table shows which ones printed.",
+   "predict": "Which two calls print?",
+   "first": "The first message is printed, because CRITICAL is above the INFO threshold.",
+   "next": "disable(CRITICAL) silences that level and every level below it.",
+   "then": "Even the error call is silent, and disable(NOTSET) switches everything back on.",
+   "compact": {
+    "first": "The first call prints.",
+    "next": "disable silences downward.",
+    "then": "NOTSET switches it on."
+   },
+   "watch_s": "CRITICAL passes INFO.",
+   "predict_s": "Which calls print?",
+   "notes": "Four calls are made and the table says which ones printed. The first critical message is printed, because CRITICAL is above the INFO threshold. After disable(CRITICAL), both the critical and the error call are silent, because disable silences that level and everything below it. After disable(NOTSET), logging is switched on again and the last call prints. The result is two printed lines out of four calls. Remember that you can quiet the whole program for a release or for one test without deleting a single logging call. Connect this with the threshold of basicConfig."
+  },
+  "38": {
+   "goal": "format only when needed",
+   "watch": "Both DEBUG messages are below the INFO threshold, but only one pays for the text.",
+   "predict": "What count does each print show?",
+   "first": "Loud counts how often Python turns it into text.",
+   "next": "That count shows when the formatting work really happens.",
+   "then": "A DEBUG message below the threshold costs nothing with arguments; an f-string builds the text first anyway.",
+   "compact": {
+    "first": "Loud counts the work.",
+    "next": "The count shows the cost.",
+    "then": "Arguments cost nothing."
+   },
+   "watch_s": "Count the conversions.",
+   "predict_s": "What are the counts?",
+   "notes": "The class Loud counts how often Python turns it into text. The logger is set to INFO, so a DEBUG message is below the threshold and is not written. With arguments, the text is built only if the message is written, so the count stays at zero. With an f-string the text is built before logging decides, so the count rises to one. The chart shows both counts. Remember that arguments are formatted only when needed, which saves work when a message is below the threshold. Connect this with the threshold slides earlier in this part."
+  },
+  "42": {
+   "goal": "find a bug with the log",
+   "watch": "The log shows total at every step; it is zero from the first step on.",
+   "predict": "What is total after each step?",
+   "first": "The log is set to DEBUG, so every step of the loop is written down.",
+   "next": "factorial(3) should give 6 but prints 0.",
+   "then": "The log gives the reason: the loop starts at i = 0 and the product becomes zero at once.",
+   "compact": {
+    "first": "DEBUG writes every step.",
+    "next": "The answer is 0, not 6.",
+    "then": "The loop starts at 0."
+   },
+   "watch_s": "Read total at each step.",
+   "predict_s": "What is total?",
+   "notes": "The log level is DEBUG, so the function writes down every step of its loop. The call factorial(3) should give 6 but prints 0. The chart and the table show total after each step, and it is zero every time, because the loop is written as range(n + 1), so the first value of i is 0 and the product becomes zero at once. Remember that a bug is found by reading evidence, and the log shows what the program really did. Connect this with the next slide, which changes one character and runs the same log again."
+  },
+  "44": {
+   "goal": "prove the fix with the same log",
+   "watch": "Only the range line differs from the buggy version.",
+   "predict": "What does the last total show?",
+   "first": "The same log set-up as before: DEBUG level, printed in the same format.",
+   "next": "range(1, n + 1) starts the loop at 1.",
+   "then": "The product grows 1, 2, 6, and the same log now proves that the fix worked.",
+   "compact": {
+    "first": "The log is unchanged.",
+    "next": "The loop starts at 1.",
+    "then": "Totals grow to 6."
+   },
+   "watch_s": "Only range differs.",
+   "predict_s": "What is the last total?",
+   "notes": "The log set-up is the same as on the previous slide, and only the range line differs. The loop now starts at 1, so the product grows to 1, then 2, then 6, and factorial(3) prints 6. Compare the table with the previous slide: the same evidence now shows a different result. Run the same log again after a fix. If the evidence changes as you expect, you have proof and not just hope. Remember that the same log proves the fix. Connect this with the next slide, which hunts a different kind of bug."
+  },
+  "46": {
+   "goal": "see text join instead of add",
+   "watch": "input() gives text, so + joins the characters.",
+   "predict": "What does each print show?",
+   "first": "input() always returns text, so three typed answers are three strings.",
+   "next": "Adding strings with + joins them, so 5, 3 and 42 become 5342.",
+   "then": "Converting each answer with int gives the sum 50.",
+   "compact": {
+    "first": "Answers are strings.",
+    "next": "+ joins strings.",
+    "then": "int gives 50."
+   },
+   "watch_s": "The answers are given directly.",
+   "predict_s": "What does each print show?",
+   "notes": "The three variables stand in for three typed answers, which input() always returns as text. The first print joins the strings with +, so 5, 3 and 42 become 5342. The second print converts each answer with int first and adds the numbers, which gives 50. The chart puts 5342 beside 50, and the table lists the types. Text and numbers look alike on the screen but behave differently, so convert with int() before you calculate. Remember that input() gives text and + joins text. Connect this with the next slide, which compares a number with a text."
+  },
+  "48": {
+   "goal": "find why the guess never wins",
+   "watch": "The first print shows both types and False; the loop shows what the tuple test checks.",
+   "predict": "What does toss == guess give?",
+   "first": "randint gives a number, and the guess is a text.",
+   "next": "The seed makes the toss repeatable.",
+   "then": "A number never equals a text, so every guess loses; the tuple test only checks spelling.",
+   "compact": {
+    "first": "randint gives an int.",
+    "next": "The seed repeats the toss.",
+    "then": "int never equals str."
+   },
+   "watch_s": "Compare the types.",
+   "predict_s": "What does == give?",
+   "notes": "The function randint returns a number, but the guess typed by the player is text, and the seed makes the toss repeatable. The first print shows the two types and False. A number is never equal to a text, so the comparison is false for every guess and the player can never win. The loop then shows that the test against the tuple only checks spelling: heads and tails are accepted, and maybe is rejected. Remember that a number never equals a text. Connect this with the next slide, which repairs the comparison."
+  },
+  "50": {
+   "goal": "repair the comparison",
+   "watch": "The buggy counter stays at zero; the fixed counter is about half of 1000.",
+   "predict": "How many wins does each counter reach?",
+   "first": "Two counters count the wins of the buggy comparison and of the fixed one.",
+   "next": "The fix turns the number into its word before comparing.",
+   "then": "About half of 1000 tosses now agree with the guess.",
+   "compact": {
+    "first": "Two counters.",
+    "next": "Convert before comparing.",
+    "then": "About half agree."
+   },
+   "watch_s": "Zero versus about half.",
+   "predict_s": "What do the counters show?",
+   "notes": "Two counters, one loop and one print. The buggy comparison adds zero every time, because a number never equals a text. The fixed comparison first turns the toss into its word, heads or tails, and adds one when the word matches the guess. With the seed 7 and 1000 tosses the buggy counter shows 0 wins and the fixed counter 489, about half, as a fair coin should give. The chart compares the two totals. Remember to compare like with like. Connect this with the previous slide, which showed why the first comparison failed."
+  },
+  "56": {
+   "goal": "watch a program line by line",
+   "watch": "watch runs before every line and saves the function name and the variables.",
+   "predict": "What does the first saved row hold?",
+   "first": "main calls add twice, and the first answer, 5, becomes the first argument of the second call.",
+   "next": "settrace calls watch before every line of the program.",
+   "then": "A real debugger pauses there and shows the variables, as this list does.",
+   "compact": {
+    "first": "main calls add twice.",
+    "next": "watch runs on every line.",
+    "then": "The list is the inspector."
+   },
+   "watch_s": "One row per line.",
+   "predict_s": "What is in the first row?",
+   "notes": "The function main calls add twice, and the first answer, 5, becomes the first argument of the second call. The function sys.settrace registers watch, and Python calls it before every line of the program. Watch saves the function name and the local variables, and the table shows these rows in order, which is what an inspector pane would show at each pause. Read the first rows slowly and watch how the variable total appears after its line has run. Remember that a debugger pauses at every line and shows the variables. Connect this with the controls on the previous slides."
+  },
+  "58": {
+   "goal": "start the debugger with one call",
+   "watch": "Swapping the hook turns breakpoint() into a print for this demonstration.",
+   "predict": "Which pdb commands exist?",
+   "first": "breakpoint() calls sys.breakpointhook, which normally starts pdb.",
+   "next": "pdb answers to short commands such as step, next and continue.",
+   "then": "Here the hook is swapped for a print, so the program goes on.",
+   "compact": {
+    "first": "breakpoint() calls a hook.",
+    "next": "pdb takes commands.",
+    "then": "A print replaces pdb."
+   },
+   "watch_s": "The hook is swapped.",
+   "predict_s": "Which commands exist?",
+   "notes": "The call breakpoint() calls sys.breakpointhook, which normally starts pdb, the standard debugger. In this example the hook is swapped for a function that prints, so the program goes on, and afterwards the original hook is restored. The last line checks which editor controls exist as pdb commands: step, next, return, continue, break and where. Stop has no command of its own, because quit leaves the debugger. Setting PYTHONBREAKPOINT to 0 switches every such call off. Remember that breakpoint() calls sys.breakpointhook. Connect this with the controls on slide 54."
+  }
+ },
+ "notes": {
+  "1": "Welcome to chapter 5 of Automate the Boring Stuff with Python, third edition, taught in SEN0414 Advanced Programming. The chapter is about debugging: four instruments that find bugs. They are raise, assert, logging and the debugger. The slides carry 20 code examples that run on the chapter page, and true stories about the first bug, a famous remark on debugging and the birth of Python logging. Remember the four instruments and the question each one answers. Connect this chapter with chapter 4, where functions and the call stack were introduced.",
+  "2": "The route has five parts and a closing section. The table gives the slide range of each part, the number of code examples and what you will run. Exceptions and tracebacks come first, then assertions, logging, hunting bugs with the log and the debugger. The closing section compares the instruments, lists newer Python features and offers the summary, practice questions and resources. Every code example also sits in the chapter-code tab of the page, in the same order as on the slides. Remember the order, because the parts build on each other. Connect each part with the question it answers.",
+  "3": "Two questions guide the chapter. The first asks which constructs signal, check, record and inspect a program's behaviour, and what decides which one a problem calls for. Slide 59 answers it with four instruments chosen by the question you ask. The second asks which printed outputs and concepts of the chapter differ in current Python. Slide 60 answers it with notes, error locations and the debugger attach of Python 3.14. Remember to read the chapter with both questions in mind. Connect the first with the four parts of the chapter and the second with the list of newer features.",
+  "4": "Part one covers exceptions and tracebacks. A function refuses a call it cannot serve by raising an exception. The exception carries its class, its arguments and the message you gave it. The traceback is the report of the calls an exception passed on its way up, and a note is context that an except clause adds before it raises again. The table lists the slides of this part. Remember that raise, except, traceback and add_note belong together. Connect this part with part two, where assertions signal errors of the programmer instead of the user.",
+  "5": "This concept slide gives the meaning in code of each idea in part one. Raising an exception stops a function with a message. A bug is a mistake that makes a program behave in a way you did not intend. The error message says what went wrong, and an exception is an object that climbs the call stack until a try claims it. The raise statement hands the exception to the caller, the Exception class keeps its message in args, and box_print is the example that refuses bad arguments. Remember the traceback as the saved list of calls. Connect each row with the slide that shows it in code.",
+  "6": "On 9 September 1947, Grace Hopper's team at Harvard University in Cambridge, Massachusetts, found a moth stuck in relay 70 of the Mark II computer. The machine had stopped, so they looked for the cause by opening it up, and they taped the moth into the logbook next to the words 'First actual case of bug being found'. The page is now kept at the Smithsonian. The story shows the order of debugging: find the cause, remove it and keep a record. Remember that a record is part of the work. Connect it with logging, which keeps such a record automatically.",
+  "7": "The slide shows how raise refuses a bad call, in four steps. The caller makes a call with an argument that the function cannot serve. The check inside the function finds the problem. The raise statement stops the function at once and hands an exception object to the caller. The caller then sees the exception with its message. A function that cannot do its job should say so loudly; otherwise a bad argument quietly produces a wrong result far from its cause. Remember that raise tells the caller why. Connect this with the code on the next slide.",
+  "9": "An exception is an object. The slide follows it in four steps. The raise statement creates the object, and the except clause catches it by class. Inspecting the object shows its class, its args and its message. A more specific class such as ValueError is still an Exception, so a clause for Exception also catches it. The family of classes is drawn as a tree in the code slide. Remember that the class says what kind of problem it is, args holds what you passed in, and str gives the message back. Connect this with the traceback on the next slide.",
+  "11": "The slide shows the way an exception climbed in four steps. The call int('abc') fails and raises a ValueError. Nobody inside read_age claims it, so it leaves that function and goes to the function load, which calls read_age. Nobody there claims it either, so it goes on to the try, which catches it. The traceback lists the calls that were active, outermost first, so you can go straight to the line where the trouble began. Remember to read a traceback from the last entry upward. Connect this with the call stack of chapter 4.",
+  "13": "The slide shows how a note travels with an error in four steps. The call int('x') fails and raises a ValueError. The inner except catches it and adds a note with add_note. The statement raise then sends the same exception on, and the outer except catches it and prints the notes. The code that fails often does not know the bigger task, but a caller higher up does and can add that context. Remember that add_note attaches a short text to the exception object and that the notes are kept in __notes__. Connect this with the traceback on the previous slide.",
+  "15": "Part two covers assertions, the executable beliefs of the programmer, not checks on the user. An assert statement raises AssertionError when its condition is false. Its second expression explains the failure and is built only on failure. Errors of the user are raised, and errors of the programmer are asserted. Optimised runs remove every assert statement from the program. The table lists the slides of this part. Remember the two questions an assert answers: what must be true, and who could break it. Connect this part with part one, where raise reports errors to the caller.",
+  "16": "This concept slide gives the meaning in code of each idea in part two. Assertions are checks that state what the programmer believes is always true. One assertion is one such statement, checked when it runs. The assert statement raises AssertionError when its condition is false. A sanity check tests that a value is not obviously wrong, such as a sorted list. A programmer error is a bug in your own code: an assert catches it, whereas a mistake of the user is raised. The last row follows the list ages through sort. Remember the difference between raise and assert. Connect each row with the slide that shows it in code.",
+  "17": "The slide shows an assert in four steps. The call sort puts the ages in order. The assert states that the first age is not larger than the last, and it stays silent because the belief holds. The call reverse breaks the order, so the same assert, repeated, fails with an AssertionError. An assert states something the programmer believes is always true. It catches your own mistakes early, right where a belief breaks, instead of letting a wrong value travel through the program. Remember that an assert is silent while the belief holds. Connect this with the code on the next slide.",
+  "19": "The slide compares two calls of the function average in four steps. The call average([4, 6]) works and gives 5.0. The call average([]) raises a ValueError, because an empty list is a mistake the user can make. The call average([-5, 1]) fails an assert, because a negative total can only come from a bug in our own code. The except clause then catches both kinds of error for the demonstration. A user can make a mistake you must report, so use raise; only your own bug can break an assert. Remember who can cause each error. Connect this with the next slide.",
+  "21": "The slide shows how python -O removes asserts, in four steps. A normal compile of the text keeps the assert. The assert raises an AssertionError, so the next line is never reached. Compiled with optimize set to 1, as under python -O, the program contains no assert at all, so the next line runs. Python can run in an optimised mode, and in that mode every assert statement is removed before the program runs. Remember that an assert must never be the only guard of something the program really needs, such as a check of what a user typed. Connect this with raise, which is never removed.",
+  "23": "Part three covers logging, a record of what the program did without stopping it. There are five levels, from DEBUG to CRITICAL, with the numbers 10 to 50. One call, basicConfig, sets the threshold, the format and the destination. The named parameter filename sends the log to a text file instead of the screen, and disable silences logging up to a level without deleting any call. Two stories open the part. The table lists the slides of this part. Remember that logging separates the messages from the decision to show them. Connect this part with the debugger in part five.",
+  "24": "This concept slide gives the meaning in code of each idea in part three. Logging is writing a record of what the program did without stopping it. A log message is one line of text with a level. A logging level is a name with a number, from DEBUG 10 to CRITICAL 50. The call basicConfig sets the threshold, the format and the destination once. A format string has placeholders that become the time, the level and the message. The parameter filename sends the lines to a file, and disable silences every message up to a level. Remember that no logging call has to be deleted. Connect each row with its slide.",
+  "25": "In 1979, Brian Kernighan, a computer scientist at Bell Laboratories in Murray Hill, New Jersey, wrote the memorandum 'Unix for Beginners'. In it he calls careful thought, together with well-placed print statements, the most effective debugging tool. Thinking about what the program should do comes first. This chapter agrees and then upgrades the print statement into logging, because levels, files and an off switch make the evidence easier to use. Remember that evidence is only useful when you know what you expect. Connect this story with the logging levels on the following slides.",
+  "26": "On 4 February 2002, Vinay Sajip and Trent Mick created PEP 282, 'A Logging System', on the Python Enhancement Proposals site, peps.python.org. Every program printed its own notes in its own way, so they proposed loggers, levels, handlers and formatters for the standard library. It became part of Python 2.3. The five levels DEBUG to CRITICAL on these slides are that design, and every logging example here works through it. Remember that the standard library gives every program the same logging tools. Connect this story with the levels on slide 28.",
+  "27": "The slide shows the five logging levels in four steps. DEBUG is 10, INFO is 20, WARNING is 30, and ERROR and CRITICAL are 40 and 50. A logging level is a name with a number, and a higher number means a more serious message. Because numbers can be compared, a threshold can say show everything from this number up and hide the rest. Remember the five names in order and their numbers. Connect this with the next slides, where basicConfig uses the threshold to decide which messages are written.",
+  "29": "The slide shows basicConfig in four steps. The call basicConfig is made once to set up logging. Five calls follow, one per level. The threshold decides which of them are written: messages below it are dropped, and all others are written. The printed lines show the result. You can leave every logging call in the code and change only the threshold to hear more or less, with no line deleted. Remember that the level argument of basicConfig is the threshold. Connect this with the levels on the previous slides and the format string on the next ones.",
+  "31": "The slide shows how a log line is made, in four steps. The format string describes one line. The record holds the time, the level and the message. The formatter replaces each placeholder, such as %(asctime)s, %(levelname)s and %(message)s, with its value. The result is the log line. A fixed layout lets you search, sort and compare log lines later, and the time tells you when each thing happened. Remember that every entry fills the same fields. Connect this with the destination of the lines, which is the subject of the next slide.",
+  "33": "The slide shows the log on disk in four steps. The call basicConfig is given filename=. Two logging calls follow, and their messages go to the file instead of the screen. The file keeps the lines, and reading it with open(path).read() shows them. A file keeps the evidence after the program has ended, so you can read what happened long after the window closed. Remember that filename= is a named parameter of basicConfig. Connect this with the format string, because the file uses the same layout as the screen.",
+  "35": "The slide shows logging.disable in four steps. A critical call is printed. The call disable(CRITICAL) then silences that level and every level below it. An error call afterwards prints nothing, because ERROR is below CRITICAL. The call disable(NOTSET) switches all logging on again. You can quiet the whole program for a release, or for one test, without deleting a single logging call. Remember that disable silences a level and everything below it. Connect this with the threshold of basicConfig: the threshold hides lower levels in the set-up, and disable hides them later.",
+  "37": "The slide shows lazy formatting in four steps. The threshold is INFO, so a DEBUG message is not written. A call with arguments, such as log.debug('value is %s', obj), builds the text only if the message is really going to be written. An f-string builds the text first, whatever the level. The count of conversions shows the difference. Building a text can be slow, and if the message is below the threshold that work is wasted, so let logging decide first. Remember to pass arguments instead of building the string yourself. Connect this with the threshold slides earlier in this part.",
+  "39": "Part four covers hunting bugs with the log, with three small mistakes that are each found by reading evidence. A loop that starts at zero multiplies everything by zero. The function input() returns strings, and plus joins strings. A number never equals a text, so a comparison between them always fails. The same log that finds a bug also proves the fix. The table lists the slides of this part. Remember to read the evidence before changing the code. Connect this part with the logging tools of part three, which produce that evidence.",
+  "40": "This concept slide gives the meaning in code of each idea in part four. The practice program is a coin toss game whose guess can never win; the log and a type check find the reason. The expression range(n + 1) starts the loop at 0, and total *= i multiplies the total, so one zero makes every later total zero. The operator + joins texts, input() always gives back a string, randint gives back a number, and comparing a number with a text is always False. Remember that the tuple test only checks spelling. Connect each row with its slide.",
+  "41": "The slide shows how a bug is found with the log in four steps. The call factorial(3) should give 6. The loop is written as range(n + 1), so it starts at 0. The line total *= i then multiplies the total by 0 in the first step. The log shows total after every step, and it is zero each time. A bug is found by reading evidence, and the log shows what the program really did, which is often different from what you believed it did. Remember to read the log before you change the code. Connect this with the fix on the next slide.",
+  "43": "The slide shows the fix and its proof in four steps. The fix is one change: range(1, n + 1) starts the loop at 1. The variable total now grows with each step. The same logging lines show the growth, and the print at the end shows 6. Run the same log again after the fix. If the evidence changes as you expect, you have proof and not just hope. Remember that the log can show both the bug and the repair. Connect this with the previous slide, which showed the same lines for the buggy loop.",
+  "45": "The slide shows the adding bug in four steps. The call input() always returns text, so three typed answers are three strings. Adding two texts with + joins them, so the characters '5' and '3' make '53', not 8. The function int() converts each text to a number. Adding numbers with + then gives the sum. Text and numbers look alike on the screen but behave differently, so convert with int() before you calculate. Remember that input() gives text and + joins text. Connect this with the type check on the next slide.",
+  "47": "The slide shows a comparison that can never be true, in four steps. The value toss comes from random.randint(0, 1) and is a number. The value guess is typed by the player and is text. The comparison toss == guess is false for every guess, because a number is never equal to a text. The check against the tuple only tests the spelling of the guess, so it cannot repair the comparison. Remember to compare the types before comparing the values. Connect this with the repair on the next slide.",
+  "49": "The slide shows how to compare like with like, in four steps. The value toss is a number. It is converted into the word heads or tails. The word is compared with the guess. Run over 1000 games, about half of the tosses agree with a guess of heads, as a fair coin should. Before the fix the same loop counted none. Remember that two values must have the same type before they can be equal. Connect this with the code on the next slide, which prints the two counters side by side.",
+  "51": "Part five covers the debugger. It pauses the program, shows its variables and steps through the lines. A breakpoint is a line at which the debugger pauses the running program. The inspector shows the values of the variables while the program is paused. Step In, Step Over and Step Out move through the code. The standard debugger pdb is started by the call breakpoint(). The table lists the slides of this part. Remember that the debugger answers the question: what is the state at this one line? Connect this part with logging, which answers what happened over the whole run.",
+  "52": "This concept slide gives the meaning in code of each idea in part five. Using the debugger means pausing the running program to read its variables. The debugger is a tool that pauses a program and shows its state. A breakpoint is a line at which it pauses. The inspector pane shows the variable values while the program is paused. The Mu editor is the editor the book uses for its debugger. Remember the order of use: set a breakpoint, run, read the variables. Connect each row with the slides on the controls and on the code behind them.",
+  "53": "This concept slide gives the meaning in code of the five debugger controls. Continue runs to the next breakpoint, or to the end. Step In runs the line and enters a function that it calls. Step Over runs the line as a whole, calls included. Step Out runs the rest of this function and then pauses. Stop ends the program at once. Remember that Step In enters, Step Over skips and Step Out leaves. Connect this slide with the next one, which shows where each control pauses next for the line x = add(2, 3).",
+  "54": "The table follows the debugger from the line x = add(2, 3), with a breakpoint on it. Continue runs to the next breakpoint, or to the end of the program. Step In runs the line and enters add, so the program pauses at total = a + b. Step Over runs the line as a whole, so it pauses at return add(x, 10). Step Out runs the rest of the function and pauses back in main. Stop ends the program at once. Remember that Step In enters, Step Over skips and Step Out leaves. Connect this table with the code on the next two slides.",
+  "55": "The slide shows how a debugger works inside, in four steps. The function main calls add twice. The call sys.settrace registers the function watch. Python then calls watch before every line, and watch saves the function name and the variables in the steps list. The inspector is the table of those saved rows. A real debugger pauses at each of these points and shows the variables instead of saving them. Remember that a debugger pauses at every line and shows the variables. Connect this with the controls on slide 54.",
+  "57": "The slide shows breakpoint() in four steps. The call breakpoint() calls sys.breakpointhook, which normally starts pdb, the standard debugger. The normal hook starts pdb at the line you care about. A swapped hook replaces it, here with a print, so the program goes on. The debugger pdb answers to short commands such as step, next and continue. Setting PYTHONBREAKPOINT to 0 switches every such call off. Remember that one call opens the debugger. Connect this with the controls on slide 54.",
+  "59": "The table matches four questions with four instruments. Can the caller do something about it? Use raise and except, seen on slides 8 to 14. Must this always be true, if my code is right? Use assert, seen on slides 18 to 22. What happened while the program ran? Use logging, seen on slides 28 to 38. What is the state at this one line? Use the debugger, seen on slides 54 to 58. Remember the sentence: raise for the user, assert for the programmer, log for the record, step for the state. Connect it with the first question of the chapter.",
+  "60": "Python moves on, and several features are newer than the book. The table gives each feature, the Python version that added it and what it gives you. The methods add_note and __notes__ arrived in 3.11, and tracebacks that mark the failing part of a line also arrived in 3.11. The option force=True of basicConfig dates from 3.8, and breakpoint() with PYTHONBREAKPOINT from 3.7. In 3.14 the command python -m pdb -p PID attaches the debugger to a running process. An assert is removed under -O in every version. Remember to run what the book printed and then check what changed.",
+  "61": "Five sentences are worth keeping. The raise statement stops a function and tells the caller why, and the traceback shows the way. An assert states what must be true, and python -O removes it. Logging has five levels, a format and a destination, and it can be switched off. The log is evidence: it finds a bug and proves the fix. A debugger pauses the program and shows its variables. Remember the four instruments and the four questions. Connect the summary with the table on slide 59, which matches each instrument with its question.",
+  "62": "Four exercises close the chapter, and each answer fits in one line you can run. Explain why factorial(3) prints 0 when the loop is range(n + 1), and change one character to fix it. State the difference between raise and assert, and say which one checks a value typed by a user. Find the basicConfig arguments that decide whether DEBUG lines reach the screen or a file. Silence all logging at once without deleting a single logging call. Predict each answer first, then run it on the chapter page. Connect the questions with slides 42 to 44, 20, 34 and 36.",
+  "63": "These resources are chosen for this chapter, and every link is live. Start with the book chapter, then the Python tutorial on errors and exceptions. The language reference covers the raise and assert statements, and the library pages cover built-in exceptions, traceback, logging and pdb. The Logging HOWTO and the Logging Cookbook show practical set-ups. The proposals PEP 282, PEP 678 and PEP 768 give the history of logging, notes on exceptions and the safe attach of the debugger. The Wikipedia page on the software bug shows the 1947 logbook page. Remember to pick one link and read it before the next class."
+ },
+ "titles": {
+  "2": "Today's route through the chapter",
+  "5": "Concept meanings: errors and exceptions",
+  "15": "Part 2: Assertions in programs",
+  "16": "Concept meanings: assertions in code",
+  "23": "Part 3: Logging what happened",
+  "24": "Concept meanings: logging in code",
+  "40": "Concept meanings: hunting a bug",
+  "52": "Concept meanings: the debugger",
+  "53": "Concept meanings: debugger controls"
+ },
+ "examples": {
+  "7": "box_print('*', 2, 5) stops with 'Width must be greater than 2.'; a good call prints the box.",
+  "9": "err.args holds the message, str(err) returns it, and a ValueError is caught by except Exception.",
+  "11": "load calls read_age, read_age calls int, and the ValueError climbs back to the try.",
+  "13": "add_note stores 'while reading the age field' in __notes__, and raise sends the same error on.",
+  "17": "After sort, 15 <= 92 holds and nothing happens; after reverse, 92 <= 15 fails.",
+  "19": "An empty list raises a ValueError; a list with a negative total fails the assert.",
+  "21": "The same text raises at its assert in a normal compile, and reaches the next line with optimize=1.",
+  "27": "DEBUG is 10, INFO 20, WARNING 30, ERROR 40 and CRITICAL 50; WARNING is greater than INFO.",
+  "29": "With the level INFO, the debug call is hidden and four of the five messages are printed.",
+  "31": "The format '%(asctime)s - %(levelname)s - %(message)s' gives '2026-09-21 14:13 - WARNING - disk is 91% full'.",
+  "33": "With filename=, nothing is printed; reading myProgramLog.txt shows both messages.",
+  "35": "disable(CRITICAL) silences the critical and error calls; disable(NOTSET) switches logging on again.",
+  "37": "A DEBUG message below the INFO threshold leaves the count at 0 with arguments and makes it 1 with an f-string.",
+  "41": "With range(n + 1) the first i is 0, so total is 0 after every step and factorial(3) prints 0.",
+  "43": "With range(1, n + 1) the totals are 1, 2, 6 and factorial(3) prints 6.",
+  "45": "'5' + '3' + '42' gives '5342'; converting each with int() gives 50.",
+  "47": "toss is an int and guess is a str, so toss == guess is False for every game.",
+  "49": "Converting toss to 'heads' or 'tails' first makes the comparison true about half the time: 489 of 1000.",
+  "55": "settrace calls watch before every line of main; the steps list records the function name and its variables.",
+  "57": "breakpoint() calls sys.breakpointhook; a swapped hook prints instead of starting pdb."
+ },
+ "stat": {
+  "1": "distinct chapter concepts, each with a worked example"
+ },
+ "tables": {
+  "5": [
+   "Meaning in code",
+   "Stopping a function with raise and an exception that carries a message.",
+   "A mistake that makes a program behave in a way you did not intend.",
+   "The text that says what went wrong.",
+   "An object that climbs the call stack until a try claims it.",
+   "The statement that stops a function and hands an exception to the caller.",
+   "The general exception class; its message is kept in args.",
+   "The example function that refuses bad arguments with raise.",
+   "The saved list of calls an exception passed, outermost first."
+  ],
+  "16": [
+   "Meaning in code",
+   "Checks that state what the programmer believes is always true.",
+   "One statement of such a belief, checked when it runs.",
+   "The statement that raises AssertionError when its condition is false.",
+   "A quick test that a value is not obviously wrong, such as a sorted list.",
+   "A bug in your own code; an assert catches it, while a mistake of the user is raised.",
+   "After sort, the first age cannot be larger than the last."
+  ],
+  "24": [
+   "Meaning in code",
+   "Writing a record of what the program did without stopping it.",
+   "One line of text with a level.",
+   "A name with a number, from DEBUG 10 to CRITICAL 50.",
+   "One call that sets the threshold, the format and the destination.",
+   "A line layout whose placeholders become the time, the level and the message.",
+   "Sends the log lines to a text file instead of the screen.",
+   "Silences every message up to a level without deleting any call."
+  ],
+  "40": [
+   "Meaning in code",
+   "A program whose guess can never win; the log and a type check find the reason.",
+   "Starts the loop at 0, so the first multiplication sets the total to 0.",
+   "Multiplies the total; one zero makes every later total zero.",
+   "Joins texts, so '5' and '3' give '53'.",
+   "Always gives back a string, even for digits.",
+   "Gives back an int, here 0 or 1.",
+   "An int compared with a str is always False.",
+   "Tests only that the guess is a legal word."
+  ],
+  "52": [
+   "Meaning in code",
+   "Pausing the running program to read its variables.",
+   "A tool that pauses a program and shows its state.",
+   "A line at which the debugger pauses.",
+   "Shows the variable values while the program is paused.",
+   "The editor the book uses for its debugger."
+  ],
+  "53": [
+   "Meaning in code",
+   "Runs to the next breakpoint, or to the end.",
+   "Runs the line and enters a function it calls.",
+   "Runs the line as a whole, calls included.",
+   "Runs the rest of this function, then pauses.",
+   "Ends the program at once."
+  ]
+ },
+ "cells": {
+  "59": [
+   [
+    0,
+    2,
+    "What it does"
+   ],
+   [
+    1,
+    2,
+    "Signals a problem to the caller."
+   ],
+   [
+    2,
+    2,
+    "Checks a belief of the programmer."
+   ],
+   [
+    3,
+    2,
+    "Records what happened."
+   ],
+   [
+    4,
+    2,
+    "Shows the state at one line."
+   ]
+  ]
+ },
+ "boxes": {
+  "5": "An exception stops the normal flow; the caller can claim it, and the traceback names the calls it passed.",
+  "16": "An assertion states a belief of the programmer and raises AssertionError when it is false.",
+  "24": "A log records what the program did; its level, format and destination are set once.",
+  "40": "A bug is found by reading evidence: the log, then a type check, then a counter.",
+  "52": "A debugger pauses the program at a breakpoint and shows its variables.",
+  "53": "Step In enters a call, Step Over skips it and Step Out leaves it.",
+  "61": "Four instruments answer four questions: raise, assert, log and step.",
+  "62": "Predict each answer first, then run it on the chapter page."
+ },
+ "boxlabel": "IN CODE",
+ "takeaways": {},
+ "resize": {
+  "42": [
+   [
+    "chart",
+    null,
+    1.05
+   ],
+   [
+    "table",
+    2.63,
+    1.15
+   ],
+   [
+    "Rounded Rectangle 10",
+    3.85,
+    0.3
+   ]
+  ],
+  "44": [
+   [
+    "chart",
+    null,
+    1.2
+   ],
+   [
+    "table",
+    2.78,
+    1.15
+   ],
+   [
+    "Rounded Rectangle 10",
+    4.0,
+    0.3
+   ]
+  ],
+  "56": [
+   [
+    "table",
+    null,
+    2.0
+   ]
+  ]
+ },
+ "connectors": {
+  "3": [
+   [
+    0.95,
+    2.0,
+    0.95,
+    3.25
+   ],
+   [
+    0.95,
+    3.75,
+    0.95,
+    4.6
+   ]
+  ]
+ }
+}

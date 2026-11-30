@@ -86,6 +86,7 @@ class Slide:
     def free(self, w, h, x_choices, y_from=0.9, y_to=5.12, step=0.04, extra=(), gap=0.06):
         boxes = self.boxes() + list(extra)
         for x in x_choices:
+            if x + w > 9.62: continue
             y = y_from
             while y + h <= y_to + 1e-6:
                 if all(x + w + gap <= b[0] or x >= b[2] + gap or y + h + gap <= b[1] or y >= b[3] + gap for b in boxes):
@@ -294,7 +295,7 @@ def apply(prs, content, chapter):
                 L = lines_needed("Watch out: " + c["watch_s"], sw, 9)
                 if L > 2: continue
                 hh = 0.34 if L == 1 else 0.44
-                wb2 = S.free(sw, hh, [0.40, 4.9, 5.0], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                wb2 = S.free(sw, hh, [0.40, 4.9, 5.0, 5.83], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
                 if wb2: break
             if wb2:
                 tree.append(sp_round(S.nid(), "watch out", wb2[0], wb2[1], sw, hh, "FBE3DC", None, [run("Watch out: " + c["watch_s"], 9, "1F2933", font="Trebuchet MS")]))
@@ -302,7 +303,7 @@ def apply(prs, content, chapter):
                     L = lines_needed("Predict first: " + c["predict_s"], pw_, 9)
                     if L > 2: continue
                     ph = 0.34 if L == 1 else 0.44
-                    pb = S.free(pw_, ph, [wb2[0] + sw + 0.08, 5.05, 3.5, 0.40, 7.3, 4.9], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                    pb = S.free(pw_, ph, [wb2[0], wb2[0] + sw + 0.08, 5.05, 3.5, 0.40, 7.3, 4.9], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
                     if pb:
                         tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], pw_, ph, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")])); pplaced = True; break
             if os.environ.get("DBG") and not pplaced: print("PRED", no, wb2, [tuple(round(v,2) if isinstance(v,float) else v for v in b) for b in S.boxes() if b[3] > 3.0])
@@ -324,6 +325,16 @@ if __name__ == "__main__":
     prs = Presentation(src)
     raw = json.load(open(cf, encoding="utf8"))
     content = raw["slides"]
+    # resize: [[slide, shape name, top or null, height or null], ...] makes room for the boxes (table rows scale with the height)
+    for k, items in raw.get("resize", {}).items():
+        for nm, top, hh in items:
+            sh = next(x for x in prs.slides[int(k) - 1].shapes if x.name == nm)
+            if hh is not None:
+                if sh.has_table:
+                    rows = sh.table.rows; tot = sum(r.height for r in rows)
+                    for r in rows: r.height = int(r.height * hh * 914400 / tot)
+                sh.height = int(hh * 914400)
+            if top is not None: sh.top = int(top * 914400)
     # every slide: the '>>>' prompt chips go; titles of fewer than four words are given in the content file
     for sl in prs.slides:
         for sh in list(sl.shapes):
@@ -354,6 +365,9 @@ if __name__ == "__main__":
     for k, rows in raw.get("tables", {}).items():
         tb = next(sh for sh in prs.slides[int(k) - 1].shapes if sh.has_table).table
         for i, txt in enumerate(rows): set_text(tb.cell(i, 1).text_frame, txt)
+    for k, cells in raw.get("cells", {}).items():
+        tb = next(sh for sh in prs.slides[int(k) - 1].shapes if sh.has_table).table
+        for r, c, txt in cells: set_text(tb.cell(r, c).text_frame, txt)
     for k, v in raw.get("boxes", {}).items():
         for sh in prs.slides[int(k) - 1].shapes:
             if sh.name == "analogy" and sh.has_text_frame:
