@@ -344,7 +344,8 @@ if __name__ == "__main__":
     # resize: [[slide, shape name, top or null, height or null], ...] makes room for the boxes (table rows scale with the height)
     for k, items in raw.get("resize", {}).items():
         for nm, top, hh, *fsz in items:
-            sh = next(x for x in prs.slides[int(k) - 1].shapes if x.name == nm)
+            _nm, _, _ix = nm.partition('#')   # 'name#2' picks the third shape of that name
+            sh = [x for x in prs.slides[int(k) - 1].shapes if x.name == _nm][int(_ix or 0)]
             if fsz and sh.has_table:   # optional fourth item: the font size (pt) of every cell of the table
                 from pptx.util import Pt
                 for r in sh.table.rows:

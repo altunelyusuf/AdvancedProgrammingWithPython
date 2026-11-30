@@ -1,0 +1,502 @@
+{
+ "slides": {
+  "7": {
+   "goal": "see what EZSheets knows before the sign-in",
+   "watch": "IS_INITIALIZED stays False until a sign-in has worked.",
+   "predict": "Is the program signed in?",
+   "first": "uninstall() takes the stand-in for Google out, so the library is as it is before any sign-in.",
+   "next": "A scope is a permission the program asks for.",
+   "then": "EZSheets asks for the whole spreadsheets scope and the whole drive scope.",
+   "compact": {
+    "first": "Library before any sign-in.",
+    "next": "A scope is a permission.",
+    "then": "Sheets scope and drive scope."
+   },
+   "watch_s": "No sign-in yet.",
+   "predict_s": "Signed in?"
+  },
+  "8": {
+   "goal": "read the fields of a token",
+   "watch": "The token is made up; a real one is a secret.",
+   "predict": "Which fields does it hold?",
+   "first": "A made-up token has the fields of a real one: access token, refresh token and scopes.",
+   "next": "to_json lists the fields, one per line.",
+   "then": "EZSheets saves the object with pickle in token-sheets.pickle.",
+   "compact": {
+    "first": "A made-up token.",
+    "next": "to_json lists fields.",
+    "then": "Saved with pickle."
+   },
+   "watch_s": "Two secrets and scopes.",
+   "predict_s": "Which fields?"
+  },
+  "10": {
+   "goal": "read the sign-in address",
+   "watch": "No network is used; the flow only builds the address.",
+   "predict": "What does the address ask for?",
+   "first": "The credentials file as a dictionary: an id, a secret and Google's two addresses, here made up.",
+   "next": "The flow only builds the address the browser would open.",
+   "then": "The address asks for a code, offline access and an S256 challenge.",
+   "compact": {
+    "first": "Credentials as a dictionary.",
+    "next": "Flow builds the address.",
+    "then": "code, offline, S256."
+   },
+   "watch_s": "No network.",
+   "predict_s": "What does it ask for?"
+  },
+  "12": {
+   "goal": "derive the challenge from the verifier",
+   "watch": "Only the hash goes into the address.",
+   "predict": "Which value is sent?",
+   "first": "The program keeps a random secret, the verifier; this one is the example of RFC 7636.",
+   "next": "The challenge is the SHA-256 hash of the verifier, written in URL-safe base64.",
+   "then": "Only the challenge goes into the address; later Google hashes the verifier again and compares.",
+   "compact": {
+    "first": "Keep a secret verifier.",
+    "next": "Hash, then base64.",
+    "then": "Challenge is sent."
+   },
+   "watch_s": "The hash is public.",
+   "predict_s": "Which is sent?"
+  },
+  "13": {
+   "goal": "see that loading a pickle can run code",
+   "watch": "Never use a token file from someone else.",
+   "predict": "What prints on loading?",
+   "first": "A class can tell pickle what to call when it is loaded; here the call only prints a line.",
+   "next": "dumps writes 67 bytes; loads runs the call.",
+   "then": "In an attack the call would be any code; EZSheets loads the token file when imported.",
+   "compact": {
+    "first": "__reduce__ names a call.",
+    "next": "dumps, then loads.",
+    "then": "Loading runs the call."
+   },
+   "watch_s": "A pickle can run code.",
+   "predict_s": "What prints?"
+  },
+  "14": {
+   "goal": "check a token's lifetime",
+   "watch": "Times are UTC without a time zone.",
+   "predict": "Which tokens are valid?",
+   "first": "The library compares a token's expiry with the clock.",
+   "next": "Three tokens are tried: fresh, stale and a week old.",
+   "then": "Only the fresh one is valid; an expired token is renewed with the refresh token.",
+   "compact": {
+    "first": "Expiry against the clock.",
+    "next": "fresh, stale, week old.",
+    "then": "Only fresh is valid."
+   },
+   "watch_s": "UTC, no zone.",
+   "predict_s": "Which are valid?"
+  },
+  "17": {
+   "goal": "create and list spreadsheets",
+   "watch": "Every call is a request to Google.",
+   "predict": "How many requests were sent?",
+   "first": "install() plugs the stand-in for Google in; Spreadsheet() and createSpreadsheet make two spreadsheets.",
+   "next": "listSpreadsheets returns a dictionary from id to title.",
+   "then": "The recorder counts fourteen requests so far.",
+   "compact": {
+    "first": "Stand-in plugged in.",
+    "next": "Dictionary id to title.",
+    "then": "14 requests."
+   },
+   "watch_s": "A stand-in, not Google.",
+   "predict_s": "Requests sent?"
+  },
+  "18": {
+   "goal": "open a spreadsheet by id or by address",
+   "watch": "getIdFromUrl cuts by position.",
+   "predict": "What does the short address give?",
+   "first": "A stand-in for the public Boringcoin sheet is loaded under a made-up id.",
+   "next": "An id or an address opens the same spreadsheet.",
+   "then": "getIdFromUrl returns SHEET123, but an address that ends after the id loses a character: SHEET12.",
+   "compact": {
+    "first": "Stand-in under SHEET123.",
+    "next": "Id or address.",
+    "then": "Short address loses a letter."
+   },
+   "watch_s": "Cuts by position.",
+   "predict_s": "Short address gives?"
+  },
+  "19": {
+   "goal": "read and set spreadsheet attributes",
+   "watch": "Only the title can be set.",
+   "predict": "Which attributes refuse a change?",
+   "first": "The title is the only attribute you can change; it is sent to Google at once.",
+   "next": "The other three attributes describe the spreadsheet.",
+   "then": "Setting id, url or sheetTitles raises AttributeError, which the program prints.",
+   "compact": {
+    "first": "Title is settable.",
+    "next": "Three describe it.",
+    "then": "id, url, sheetTitles refuse."
+   },
+   "watch_s": "Sent at once.",
+   "predict_s": "Which refuse?"
+  },
+  "22": {
+   "goal": "upload a file and download in six formats",
+   "watch": "Odd characters in a title become underscores.",
+   "predict": "How are the file names changed?",
+   "first": "A small file is made in a temporary folder; upload() turns it into a spreadsheet.",
+   "next": "Each downloadAs method exports the spreadsheet in one format and saves a file.",
+   "then": "Excel, CSV, TSV, PDF, ODS and HTML names are made safe.",
+   "compact": {
+    "first": "A temp folder; upload.",
+    "next": "Six downloadAs calls.",
+    "then": "Safe file names."
+   },
+   "watch_s": "Names made safe.",
+   "predict_s": "Names changed how?"
+  },
+  "23": {
+   "goal": "see that delete moves to the Trash",
+   "watch": "delete() is a PATCH; permanent=True is a DELETE.",
+   "predict": "Is it still listed?",
+   "first": "delete() only moves the spreadsheet to the Trash: a PATCH sets trashed to True.",
+   "next": "The spreadsheet is still listed.",
+   "then": "delete(permanent=True) sends a DELETE; only then it is gone.",
+   "compact": {
+    "first": "PATCH trashed True.",
+    "next": "Still listed.",
+    "then": "DELETE removes it."
+   },
+   "watch_s": "Trash first.",
+   "predict_s": "Still listed?"
+  },
+  "26": {
+   "goal": "read and write a cell",
+   "watch": "Reading a loaded sheet sends nothing.",
+   "predict": "How many requests do four reads send?",
+   "first": "A stand-in produce sheet: three columns and one row of data.",
+   "next": "A cell is 'B2' or (2, 2): column first, counting from 1.",
+   "then": "A write is one PUT; the local copy shows 30 until refresh() reads Google's text.",
+   "compact": {
+    "first": "Produce stand-in.",
+    "next": "Name or (col, row).",
+    "then": "One PUT; refresh reads."
+   },
+   "watch_s": "Reads send nothing.",
+   "predict_s": "Requests for reads?"
+  },
+  "27": {
+   "goal": "convert addresses and column letters",
+   "watch": "Letters count like digits without a zero.",
+   "predict": "What is 999?",
+   "first": "convertAddress turns 'A2' into a (column, row) pair and a pair back into a name.",
+   "next": "getColumnLetterOf and getColumnNumberOf convert between numbers and letters.",
+   "then": "27 is AA, 999 is ALK and ZZZ is 18278, the last column.",
+   "compact": {
+    "first": "Name to pair and back.",
+    "next": "Letters to numbers.",
+    "then": "27 AA; 999 ALK."
+   },
+   "watch_s": "No zero digit.",
+   "predict_s": "What is 999?"
+  },
+  "29": {
+   "goal": "get and update whole rows and columns",
+   "watch": "Each update is one request.",
+   "predict": "What do the lists hold?",
+   "first": "The stand-in produce sheet: a heading and two rows.",
+   "next": "getRow and getColumn return lists of text.",
+   "then": "updateRow and updateColumn replace a whole line each.",
+   "compact": {
+    "first": "Heading and two rows.",
+    "next": "Lists of text.",
+    "then": "Update whole lines."
+   },
+   "watch_s": "One request each.",
+   "predict_s": "What do they hold?"
+  },
+  "30": {
+   "goal": "compare cell-by-cell and column writes",
+   "watch": "Google limits requests, not values.",
+   "predict": "How many requests for the column?",
+   "first": "A stand-in sheet of one column and eight empty rows, and eight values.",
+   "next": "Writing cell by cell sends one PUT for each value: eight requests.",
+   "then": "updateColumn sends all eight in one request.",
+   "compact": {
+    "first": "One column, eight rows.",
+    "next": "Eight PUTs.",
+    "then": "One request."
+   },
+   "watch_s": "Limits are on requests.",
+   "predict_s": "Requests for column?"
+  },
+  "33": {
+   "goal": "create, move and delete sheets",
+   "watch": "Sheets are counted from 0.",
+   "predict": "What does Sheet() print?",
+   "first": "Spreadsheet.Sheet() returns nothing in the current library, so it prints None.",
+   "next": "createSheet returns the Sheet; a second argument chooses its place.",
+   "then": "Setting index moves a sheet; delete() removes one.",
+   "compact": {
+    "first": "Sheet() prints None.",
+    "next": "createSheet picks a place.",
+    "then": "index moves; delete removes."
+   },
+   "watch_s": "Count from 0.",
+   "predict_s": "Sheet() prints?"
+  },
+  "34": {
+   "goal": "copy a sheet and clear one",
+   "watch": "clear() keeps the sheet's size.",
+   "predict": "What is the size afterwards?",
+   "first": "A source sheet with data, and a new empty spreadsheet for the copy.",
+   "next": "copyTo adds a Copy of Sheet1 to the other spreadsheet; refresh() reads it.",
+   "then": "clear() empties every cell; the sheet keeps its size of 2 rows and 3 columns.",
+   "compact": {
+    "first": "Source and target.",
+    "next": "copyTo, then refresh.",
+    "then": "clear keeps 2 by 3."
+   },
+   "watch_s": "Size is kept.",
+   "predict_s": "Size afterwards?"
+  },
+  "35": {
+   "goal": "meet three surprises",
+   "watch": "Equal ids make equal sheets.",
+   "predict": "Is a equal to b?",
+   "first": "Two sheets are equal when their sheet ids are equal; both first sheets have id 0.",
+   "next": "The in operator searches the coordinates, not the values.",
+   "then": "A name in a cell is not found, and an empty cell is an empty string, never None.",
+   "compact": {
+    "first": "Two ids, both 0.",
+    "next": "in checks coordinates.",
+    "then": "Empty cell is ''."
+   },
+   "watch_s": "Equal ids, equal sheets.",
+   "predict_s": "a equal to b?"
+  },
+  "38": {
+   "goal": "collect addresses from form answers",
+   "watch": "A set removes duplicates.",
+   "predict": "How many different addresses?",
+   "first": "A form saves each answer as a row; three answers stand in for a real response sheet.",
+   "next": "Column 3 holds the addresses; the first item is the heading, so it is cut off.",
+   "then": "A set removes the address that answered twice: two remain.",
+   "compact": {
+    "first": "Answers are rows.",
+    "next": "Column 3, no heading.",
+    "then": "A set removes the repeat."
+   },
+   "watch_s": "The heading is cut.",
+   "predict_s": "Different addresses?"
+  },
+  "40": {
+   "goal": "see the library retry on a quota error",
+   "watch": "The pauses are recorded, not slept.",
+   "predict": "How many tries are made?",
+   "first": "The pauses are recorded instead of slept, so the example needs no waiting.",
+   "next": "Google answers 429 again and again.",
+   "then": "The library pauses 10, 15, ... 45 seconds, tries nine times and gives up with an HttpError.",
+   "compact": {
+    "first": "Pauses recorded.",
+    "next": "429 again and again.",
+    "then": "9 tries, 220 seconds."
+   },
+   "watch_s": "No real waiting.",
+   "predict_s": "How many tries?"
+  },
+  "43": {
+   "goal": "audit the Boringcoin ledger",
+   "watch": "PRE-MINE invents money.",
+   "predict": "What is the total?",
+   "first": "A stand-in for the Boringcoin sheet: sender, recipient and amount.",
+   "next": "One walk over the rows: the sender loses the amount, the recipient gains it.",
+   "then": "The balances add up to 1,500, the money PRE-MINE created.",
+   "compact": {
+    "first": "Sender, recipient, amount.",
+    "next": "Sender loses; recipient gains.",
+    "then": "Total is 1,500."
+   },
+   "watch_s": "PRE-MINE creates.",
+   "predict_s": "What is the total?"
+  },
+  "44": {
+   "goal": "see the audit meet an empty row",
+   "watch": "int('') cannot read an empty amount.",
+   "predict": "What stops the audit?",
+   "first": "The real sheet is a grid of 1,000 rows, so getRows also returns the empty ones; one added row shows it.",
+   "next": "The audit counts three rows and sums the amounts.",
+   "then": "int('') raises a ValueError; a guard for an empty first cell avoids it.",
+   "compact": {
+    "first": "Empty rows come back.",
+    "next": "Three rows audited.",
+    "then": "int('') fails."
+   },
+   "watch_s": "A grid of 1,000 rows.",
+   "predict_s": "What stops it?"
+  },
+  "45": {
+   "goal": "add one transaction",
+   "watch": "A name with a space needs quotes.",
+   "predict": "How many requests?",
+   "first": "The program reads sender, recipient and amount from the command line, here set by hand.",
+   "next": "Adding a row changes the sheet's size, which costs three requests.",
+   "then": "Each of the three cells is one more request: six in all.",
+   "compact": {
+    "first": "Words from argv.",
+    "next": "Row added: three requests.",
+    "then": "Six requests in all."
+   },
+   "watch_s": "Quote a name with a space.",
+   "predict_s": "How many requests?"
+  },
+  "46": {
+   "goal": "see two programs lose a row",
+   "watch": "No error is raised.",
+   "predict": "Which row do both write to?",
+   "first": "Two programs open the same spreadsheet; each keeps its own copy of the row count.",
+   "next": "Both count the next row from their own copy.",
+   "then": "Both write to row 3 and the second silently replaces the first.",
+   "compact": {
+    "first": "Two copies of the count.",
+    "next": "Both count row 3.",
+    "then": "The second wins silently."
+   },
+   "watch_s": "No error is raised.",
+   "predict_s": "Which row?"
+  },
+  "48": {
+   "goal": "find mistakes with a rule",
+   "watch": "The heading is row 1, so data starts at row 2.",
+   "predict": "Which row is wrong?",
+   "first": "A stand-in for the Bean Count sheet: quantity, price and a typed total.",
+   "next": "Check every row against quantity times price.",
+   "then": "Row 3 says 130 but the product is 120.",
+   "compact": {
+    "first": "Qty, price, total.",
+    "next": "Check qty times price.",
+    "then": "Row 3 is wrong."
+   },
+   "watch_s": "Data starts at row 2.",
+   "predict_s": "Which row is wrong?"
+  }
+ },
+ "notes": {},
+ "titles": {},
+ "examples": {},
+ "stat": {},
+ "tables": {},
+ "cells": {},
+ "boxes": {},
+ "boxlabel": "IN SHORT",
+ "takeaways": {},
+ "replace": {
+  "33": [
+   [
+    "first print",
+    " "
+   ]
+  ]
+ },
+ "story": {},
+ "fresh": true,
+ "fit_code": true,
+ "merge_code": true,
+ "tile_font": "Consolas",
+ "code_font": {},
+ "row": [
+  18,
+  22,
+  33
+ ],
+ "connectors": {},
+ "resize": {
+  "33": [
+   [
+    "result label",
+    4.04,
+    null
+   ],
+   [
+    "step",
+    4.26,
+    0.26
+   ],
+   [
+    "step#1",
+    4.52,
+    0.26
+   ],
+   [
+    "step#2",
+    4.78,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 8",
+    4.26,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 9",
+    4.26,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 10",
+    4.26,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 11",
+    4.26,
+    0.26
+   ],
+   [
+    "arrow",
+    4.39,
+    null
+   ],
+   [
+    "Rounded Rectangle 14",
+    4.52,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 15",
+    4.52,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 16",
+    4.52,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 17",
+    4.52,
+    0.26
+   ],
+   [
+    "arrow#1",
+    4.65,
+    null
+   ],
+   [
+    "Rounded Rectangle 20",
+    4.78,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 21",
+    4.78,
+    0.26
+   ],
+   [
+    "Rounded Rectangle 22",
+    4.78,
+    0.26
+   ],
+   [
+    "arrow#2",
+    4.91,
+    null
+   ]
+  ]
+ }
+}
