@@ -291,11 +291,12 @@ def apply(prs, content, chapter):
             for sh in list(s.shapes):
                 if sh.name == "watch out": tree.remove(sh._element)
             wb2 = None
-            for sw in (2.3, 2.6, 3.0, 3.5, 4.0, 4.5):
+            RL = [round(sh.left / IN, 2) for sh in s.shapes if sh.name == 'result label']
+            for maxl, sw in [(m, w) for m in (1, 2) for w in (2.3, 2.6, 3.0, 3.5, 4.0, 4.5)]:
                 L = lines_needed("Watch out: " + c["watch_s"], sw, 9)
-                if L > 2: continue
+                if L > maxl: continue
                 hh = 0.34 if L == 1 else 0.44
-                wb2 = S.free(sw, hh, [0.40, 4.9, 5.0, 5.83], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                wb2 = S.free(sw, hh, [0.40, 4.9, 5.0, 5.83] + RL, y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
                 if wb2: break
             if wb2:
                 tree.append(sp_round(S.nid(), "watch out", wb2[0], wb2[1], sw, hh, "FBE3DC", None, [run("Watch out: " + c["watch_s"], 9, "1F2933", font="Trebuchet MS")]))
@@ -303,7 +304,7 @@ def apply(prs, content, chapter):
                     L = lines_needed("Predict first: " + c["predict_s"], pw_, 9)
                     if L > 2: continue
                     ph = 0.34 if L == 1 else 0.44
-                    pb = S.free(pw_, ph, [wb2[0], wb2[0] + sw + 0.08, 5.05, 3.5, 0.40, 7.3, 4.9], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                    pb = S.free(pw_, ph, [wb2[0], wb2[0] + sw + 0.08] + RL + [5.05, 3.5, 0.40, 7.3, 4.9], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
                     if pb:
                         tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], pw_, ph, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")])); pplaced = True; break
             if os.environ.get("DBG") and not pplaced: print("PRED", no, wb2, [tuple(round(v,2) if isinstance(v,float) else v for v in b) for b in S.boxes() if b[3] > 3.0])
@@ -327,8 +328,14 @@ if __name__ == "__main__":
     content = raw["slides"]
     # resize: [[slide, shape name, top or null, height or null], ...] makes room for the boxes (table rows scale with the height)
     for k, items in raw.get("resize", {}).items():
-        for nm, top, hh in items:
+        for nm, top, hh, *fsz in items:
             sh = next(x for x in prs.slides[int(k) - 1].shapes if x.name == nm)
+            if fsz and sh.has_table:   # optional fourth item: the font size (pt) of every cell of the table
+                from pptx.util import Pt
+                for r in sh.table.rows:
+                    for cell in r.cells:
+                        for pa in cell.text_frame.paragraphs:
+                            for ru in pa.runs: ru.font.size = Pt(fsz[0])
             if hh is not None:
                 if sh.has_table:
                     rows = sh.table.rows; tot = sum(r.height for r in rows)
