@@ -53,6 +53,12 @@ def sp_text(id_, name, x, y, w, h, runs):
                             % (id_, name, emu(x), emu(y), emu(w), emu(h), "".join(runs)))
 
 
+def lc(t):
+    w = t.split(" ")[0]
+    if len(t) > 1 and t[0].isupper() and t[1].islower() and w not in ("Python", "Unicode", "Windows", "Linux", "Bitcoin", "Mac", "macOS", "Excel", "Word", "CSV", "JSON", "Google"): return t[0].lower() + t[1:]
+    return t
+
+
 def lines_needed(text, width_in, size_pt):
     cpl = max(8, (width_in - 0.3) * 72.0 / (0.52 * size_pt))
     return max(1, -(-len(text) // int(cpl)))
@@ -74,12 +80,12 @@ class Slide:
             out.append((sh.left / IN, sh.top / IN, (sh.left + sh.width) / IN, (sh.top + sh.height) / IN, sh.name))
         return out
 
-    def free(self, w, h, x_choices, y_from=0.9, y_to=5.12, step=0.04, extra=()):
+    def free(self, w, h, x_choices, y_from=0.9, y_to=5.12, step=0.04, extra=(), gap=0.06):
         boxes = self.boxes() + list(extra)
         for x in x_choices:
             y = y_from
             while y + h <= y_to + 1e-6:
-                if all(x + w + 0.06 <= b[0] or x >= b[2] + 0.06 or y + h + 0.06 <= b[1] or y >= b[3] + 0.06 for b in boxes):
+                if all(x + w + gap <= b[0] or x >= b[2] + gap or y + h + gap <= b[1] or y >= b[3] + gap for b in boxes):
                     return x, y
                 y += step
         return None
@@ -125,7 +131,45 @@ def apply(prs, content, chapter):
             if sh.name == "code" and sh.top < emu(0.90):
                 sh.top = emu(0.90)
         # 2. balloons
-        if need_bal:
+        band_done = False
+        code_boxes = [sh for sh in s.shapes if sh.name == "code"]
+        if need_bal and c.get("compact") and c.get("watch_s") and c.get("predict_s") and code_boxes:
+            le = max((sh.left + sh.width) / IN for sh in code_boxes); cb = max((sh.top + sh.height) / IN for sh in code_boxes)
+            x0 = le + 0.12; bwid = 9.58 - x0; hb = cb - 0.9
+            fr = S.free(bwid, hb, [x0], y_from=0.9, y_to=0.9 + hb + 0.02, step=0.01) if bwid >= 3.0 and hb >= 1.35 else None
+            if os.environ.get('DBG'): print('band', no, round(bwid,2), round(hb,2), fr)
+            if fr is not None and fr[1] <= 0.92:
+                labs = (("First,", "first"), ("Next,", "next"), ("Then,", "then"))
+                def fit(w, h, fs, pad): return lambda t: lines_needed(t, w, fs) * fs * 1.25 / 72.0 + pad <= h
+                if bwid >= 4.9:
+                    rw = 1.8; lw = bwid - rw - 0.12 - 0.45
+                    for fs, pad in ((10, 0.12), (9.5, 0.08)):
+                        bh = (hb - 0.12) / 3; wh_ = (hb - 0.06) * 0.56; ph_ = hb - 0.06 - wh_
+                        if all(fit(lw, bh, fs, pad)(lab + " " + c["compact"][k]) for lab, k in labs) and fit(rw, wh_, 9, 0.1)("Watch out: " + c["watch_s"]) and fit(rw, ph_, 9, 0.1)("Predict first: " + c["predict_s"]):
+                            for k, (label, key) in enumerate(labs):
+                                y = 0.9 + k * (bh + 0.06)
+                                tree.append(sp_oval(S.nid(), x0 + 0.05, y + bh / 2 - 0.15, 0.30, str(k + 1)))
+                                tree.append(sp_round(S.nid(), "balloon", x0 + 0.45, y, lw, bh, "FFF4E0", "D9822B", [run(label + " ", fs, "B7791F", bold=True), run(lc(c["compact"][key]), fs, "1F2933")], adj=18000, lins=109728))
+                            rx = 9.58 - rw
+                            tree.append(sp_round(S.nid(), "watch out", rx, 0.9, rw, wh_, "FBE3DC", None, [run("Watch out: " + c["watch_s"], 9, "1F2933", font="Trebuchet MS")]))
+                            tree.append(sp_round(S.nid(), "predict first", rx, 0.9 + wh_ + 0.06, rw, ph_, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")]))
+                            band_done = True; break
+                else:
+                    lw = bwid - 0.45; bh = 0.42; rem = hb - 3 * bh - 3 * 0.05; hw = (bwid - 0.06) / 2
+                    if rem < 0.5: bh = 0.40; rem = hb - 3 * bh - 3 * 0.05
+                    if os.environ.get('DBG'): print('narrow', no, lw, bh, rem, hw, [lines_needed(lab + ' ' + c['compact'][k], lw, 9.5) for lab, k in labs])
+                    if rem >= 0.42 and all(fit(lw, bh, 9.5, 0.06)(lab + " " + c["compact"][k]) for lab, k in labs) and fit(hw, rem, 9, 0.1)("Watch out: " + c["watch_s"]) and fit(hw, rem, 9, 0.1)("Predict first: " + c["predict_s"]):
+                        for k, (label, key) in enumerate(labs):
+                            y = 0.9 + k * (bh + 0.05)
+                            tree.append(sp_oval(S.nid(), x0 + 0.05, y + bh / 2 - 0.15, 0.30, str(k + 1)))
+                            tree.append(sp_round(S.nid(), "balloon", x0 + 0.45, y, lw, bh, "FFF4E0", "D9822B", [run(label + " ", 9.5, "B7791F", bold=True), run(lc(c["compact"][key]), 9.5, "1F2933")], adj=18000, lins=109728))
+                        yb = 0.9 + 3 * (bh + 0.05)
+                        tree.append(sp_round(S.nid(), "watch out", x0, yb, hw, rem, "FBE3DC", None, [run("Watch out: " + c["watch_s"], 9, "1F2933", font="Trebuchet MS")]))
+                        tree.append(sp_round(S.nid(), "predict first", x0 + hw + 0.06, yb, hw, rem, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")]))
+                        band_done = True
+        if band_done:
+            pass
+        elif need_bal:
             code_boxes = [sh for sh in s.shapes if sh.name == "code"]
             left_end = max((sh.left + sh.width) / IN for sh in code_boxes)
             bw = min(5.35, left_end - 0.55) if left_end - 0.55 > 3.0 else 5.35
@@ -135,7 +179,10 @@ def apply(prs, content, chapter):
             if c.get("compact"): texts.append(c["compact"])
             code_bottom = max((sh.top + sh.height) / IN for sh in code_boxes)
             # left: under the code; right: under the result visuals (compact texts only, in a column of 3.25 in)
-            places = [("left", bw, [0.80], sizes)] + ([("right", 3.25 - 0.5, [6.85], [(0.50, 9.5), (0.44, 9.5)])] if c.get("compact") else [])
+            mx = left_end + 0.62
+            places = [("left", bw, [0.80], sizes)]
+            if 9.55 - mx >= 2.6: places.append(("mid", 9.55 - mx, [mx], sizes))
+            if c.get("compact"): places.append(("right", 3.25 - 0.5, [6.85], [(0.50, 9.5), (0.44, 9.5)]))
             for side, w_, xs_, szs in places:
                 for h, fs in szs:
                     for tx in texts:
@@ -152,7 +199,7 @@ def apply(prs, content, chapter):
                             for k, (label, key) in enumerate((("First,", "first"), ("Next,", "next"), ("Then,", "then"))):
                                 x, y = pos[k]
                                 tree.append(sp_oval(S.nid(), x - 0.40, y + h / 2 - 0.15, 0.30, str(k + 1)))
-                                tree.append(sp_round(S.nid(), "balloon", x, y, w_, h, "FFF4E0", "D9822B", [run(label + " ", fs, "B7791F", bold=True), run(tx[key], fs, "1F2933")], adj=18000, lins=109728))
+                                tree.append(sp_round(S.nid(), "balloon", x, y, w_, h, "FFF4E0", "D9822B", [run(label + " ", fs, "B7791F", bold=True), run(lc(tx[key]), fs, "1F2933")], adj=18000, lins=109728))
                             placed = True
                             break
                     if placed: break
@@ -170,6 +217,10 @@ def apply(prs, content, chapter):
                     r1 = copy.deepcopy(r0._r); tf.paragraphs[0]._p.append(r1)
                     tf.paragraphs[0].runs[1].text = c[key]; tf.paragraphs[0].runs[1].font.bold = False
         # 3. watch out and predict
+        if band_done:
+            done.append(no)
+            if c.get("notes"): s.notes_slide.notes_text_frame.text = c["notes"]
+            continue
         right = [sh for sh in s.shapes if sh.name != "title" and sh.left / IN >= 5.7]
         xs = [6.35, 5.81, 0.55, 0.40]
         wb = None
@@ -184,15 +235,29 @@ def apply(prs, content, chapter):
                 wb = S.free(5.75, h, [0.40], y_from=0.9, y_to=5.02, step=0.01)
                 if wb: wh = h; ww = 5.75; break
         if not wb:
+            for h in (0.46, 0.40):
+                if lines_needed("Watch out: " + c["watch"], 4.5, 9.5) * 9.5 * 1.25 / 72.0 + 0.1 > h: continue
+                wb = S.free(4.5, h, [0.40], y_from=3.0, y_to=5.12, step=0.01)
+                if wb: wh = h; ww = 4.5; break
+        wtext = "Watch out: " + c["watch"]; wfs = 9.5
+        if not wb and c.get("watch_s"):
+            wtext = "Watch out: " + c["watch_s"]; wfs = 9
+            wb = S.free(4.5, 0.34, [0.40], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+            if wb: wh = 0.34; ww = 4.5
+        if not wb:
             if os.environ.get("DBG"): print([tuple(round(v,2) if isinstance(v,float) else v for v in b) for b in S.boxes()])
             failed.append((no, "no free place for the watch-out box")); continue
-        tree.append(sp_round(S.nid(), "watch out", wb[0], wb[1], ww, wh, "FBE3DC", None, [run("Watch out: " + c["watch"], 9.5, "1F2933", font="Trebuchet MS")]))
+        tree.append(sp_round(S.nid(), "watch out", wb[0], wb[1], ww, wh, "FBE3DC", None, [run(wtext, wfs, "1F2933", font="Trebuchet MS")]))
         if c.get("predict"):
-            for h in (0.50, 0.42):
-                pb = S.free(3.25, h, [6.35, 5.8, 0.40], y_from=0.9, y_to=5.12)
+            for h, pw, pxs in ((0.50, 3.25, [6.35, 5.8, 0.40]), (0.42, 3.25, [6.35, 5.8, 0.40]), (0.46, 4.55, [5.05, 0.40]), (0.40, 4.55, [5.05, 0.40])):
+                pb = S.free(pw, h, pxs, y_from=0.9, y_to=5.12, step=0.01)
                 if pb:
-                    tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], 3.25, h, "DDF0F1", None, [run("Predict first: " + c["predict"], 9.5, "1F2933")]))
+                    tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], pw, h, "DDF0F1", None, [run("Predict first: " + c["predict"], 9.5, "1F2933")]))
                     break
+            else:
+                if c.get("predict_s"):
+                    pb = S.free(4.5, 0.34, [5.05, 0.40], y_from=3.0, y_to=5.13, step=0.01, gap=0.035)
+                    if pb: tree.append(sp_round(S.nid(), "predict first", pb[0], pb[1], 4.5, 0.34, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")]))
         # output captions set in Courier are prose, not code: they take the body font so only code stays monospace
         for sh in s.shapes:
             if sh.name != "code" and sh.has_text_frame and any(r.font.name == "Courier New" for pa in sh.text_frame.paragraphs for r in pa.runs):
@@ -200,6 +265,7 @@ def apply(prs, content, chapter):
                 except SyntaxError:
                     for pa in sh.text_frame.paragraphs:
                         for r in pa.runs: r.font.name = "Trebuchet MS"
+        if c.get("notes"): s.notes_slide.notes_text_frame.text = c["notes"]
         done.append(no)
     return done, failed
 
@@ -207,7 +273,18 @@ def apply(prs, content, chapter):
 if __name__ == "__main__":
     src, cf, out, ch = sys.argv[1:5]
     prs = Presentation(src)
-    content = json.load(open(cf, encoding="utf8"))["slides"]
+    raw = json.load(open(cf, encoding="utf8"))
+    content = raw["slides"]
+    # every slide: the '>>>' prompt chips go; titles of fewer than four words are given in the content file
+    for sl in prs.slides:
+        for sh in list(sl.shapes):
+            if sh.name == "chip" and sh.has_text_frame and sh.text_frame.text.strip() in (">>>", ">>"): sh._element.getparent().remove(sh._element)
+    for k, v in raw.get("titles", {}).items():
+        t = next(sh for sh in prs.slides[int(k) - 1].shapes if sh.name == "title")
+        runs = [r for pa in t.text_frame.paragraphs for r in pa.runs]
+        runs[0].text = v
+        for r in runs[1:]: r._r.getparent().remove(r._r)
+    for k, v in raw.get("notes", {}).items(): prs.slides[int(k) - 1].notes_slide.notes_text_frame.text = v
     done, failed = apply(prs, content, int(ch))
     prs.save(out)
     n = len(code_slides(prs))
