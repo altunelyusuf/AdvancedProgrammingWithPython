@@ -1,0 +1,165 @@
+{
+ "chapter": 10,
+ "deck_in": "SEN0414_Ch10_ReadingWritingFiles_3e_v4_5_0.pptx",
+ "slides": {
+  "6": {
+   "goal": "join folder and file names into one path",
+   "first": "Path('spam', 'bacon', 'eggs') and the slash operator both join names into one path object, using the separator of the computer.",
+   "next": "A program that builds paths by joining names runs on Windows, macOS and Linux without a single hand-typed backslash or slash.",
+   "then": "The slash works only when a Path is on its left; a plain string on both sides is division of strings and fails.",
+   "watch": "'spam' / 'bacon' with two strings raises a TypeError; start the chain with a Path.",
+   "predict": "Will the loop print the names with slashes or backslashes?"
+  },
+  "9": {
+   "goal": "tell an absolute path from a relative one",
+   "first": "Path.cwd() and Path.home() return absolute paths: they start at the root of the drive and name every folder on the way.",
+   "next": "A relative path has no start of its own; the program reads it from the working directory, so the same name can point to different files on different runs.",
+   "then": "Path('./spam.txt') and Path('spam.txt') are equal: the leading dot only says 'the current folder' and Python drops it.",
+   "watch": "A relative path points to a different file when the program is started from another folder.",
+   "predict": "Is Path('my/relative/path') absolute?"
+  },
+  "10": {
+   "goal": "take a path apart into its named parts",
+   "first": "A path object holds its parts as attributes: anchor, drive, parent, name, stem, suffix and parts.",
+   "next": "Programs that sort files by ending or rename them read the suffix or the stem, and never cut the text of the path by hand.",
+   "then": "parents counts upward from the file: parents[0] is the folder that holds it, parents[1] is the folder above that.",
+   "watch": "suffix keeps only the last ending: for archive.tar.gz it is .gz, and the list of all endings is suffixes.",
+   "predict": "What is the stem of C:/Users/Al/spam.txt?"
+  },
+  "13": {
+   "goal": "make a chain of folders and list everything below one",
+   "first": "os.makedirs builds every missing folder of a path in one call; Path.mkdir makes only the last folder.",
+   "next": "A program that saves its results needs the target folder to exist first, and makedirs creates the whole route even when none of it is there.",
+   "then": "rglob('*') walks every level below a folder, so one loop lists the whole tree; sorted gives the same order on every computer.",
+   "watch": "mkdir fails with an error when the folder above the last name is missing; makedirs does not.",
+   "predict": "Which of the three folders does mkdir make, and which does makedirs make?"
+  },
+  "14": {
+   "goal": "find files whose names fit a pattern",
+   "first": "glob gives the paths of a folder whose names fit a pattern: * stands for any characters and ? for exactly one character.",
+   "next": "A program that processes every .txt file of a folder asks glob once and loops over the result, instead of testing every name itself.",
+   "then": "project?.txt takes project1.txt and project2.txt but not project10.txt, because the question mark covers one character only.",
+   "watch": "glob is not case-insensitive on every system: *.TXT may miss files written as .txt.",
+   "predict": "Will project10.txt match project?.txt?"
+  },
+  "15": {
+   "goal": "ask whether a file exists, how big it is and when it changed",
+   "first": "exists, is_file and is_dir answer a yes-or-no question about a path; stat returns the size in bytes and the time of the last change.",
+   "next": "A program tests exists before it reads or overwrites, so a missing or already present file is handled and does not crash the run.",
+   "then": "st_mtime is a number of seconds; time.gmtime and asctime turn it into a date a person can read.",
+   "watch": "exists is True for a folder as well; use is_file when the program needs a file.",
+   "predict": "What does Path('nothere').exists() print?"
+  },
+  "18": {
+   "goal": "save and load a whole text in one call",
+   "first": "write_text saves a whole string in a file and returns the number of characters it wrote; read_text returns the whole text again.",
+   "next": "For short files this is the least code: no open, no close, and the file is closed even if something goes wrong.",
+   "then": "The number returned counts characters, not bytes; a letter with an accent counts as one character but needs more bytes in the file.",
+   "watch": "write_text replaces the old content of the file without asking.",
+   "predict": "What number does write_text return for 'Hello, world!'?"
+  },
+  "20": {
+   "goal": "open a file, use it and close it again",
+   "first": "open returns a file object; the mode decides what it does: 'w' starts an empty file, 'a' adds at the end, no mode reads.",
+   "next": "A file that stays open can hold unsaved data and blocks other programs, so every open needs its close.",
+   "then": "write returns the number of characters it wrote, 14 for the first line, because the line break counts as one character.",
+   "watch": "If an error happens before close(), the file stays open; the next slide shows with, which avoids that.",
+   "predict": "How many characters does the second write return?"
+  },
+  "21": {
+   "goal": "read lines and watch the file cursor move",
+   "first": "readlines reads every line from the cursor to the end and returns them as a list, each line with its line break.",
+   "next": "A file object remembers how far it has been read; a program that reads twice must know where the cursor stands.",
+   "then": "After readlines the cursor is at the end, so the next read() returns an empty string, not the text again.",
+   "watch": "A second read() on the same open file gives '': open the file again to read it from the start.",
+   "predict": "What will read() return after readlines()?"
+  },
+  "23": {
+   "goal": "let the with statement close the file",
+   "first": "with open(...) as file_obj opens the file and closes it when the indented block ends.",
+   "next": "The file is closed even when an error happens inside the block, so no program leaves a file open by accident.",
+   "then": "After the block the variable still exists and file_obj.closed is True; reading from it would fail.",
+   "watch": "Reading from file_obj after the with block raises a ValueError: the file is closed.",
+   "predict": "What does file_obj.closed print after the second with block?"
+  },
+  "24": {
+   "goal": "choose between w and a when writing",
+   "first": "Mode 'w' starts the file again and throws the old content away; mode 'a' keeps the old content and adds at the end.",
+   "next": "A log file must grow, so it is opened with 'a'; a report that is made fresh every run is opened with 'w'.",
+   "then": "After the four steps the file holds only D: the last 'w' erased A, B and C that 'a' had added.",
+   "watch": "Opening an important file with 'w' destroys its content at once, before anything is written.",
+   "predict": "What will the file hold after the last step?"
+  },
+  "25": {
+   "goal": "see how bytes become characters through an encoding",
+   "first": "A file holds bytes; the encoding says how bytes become characters. UTF-8 stores the letter e with an accent as two bytes.",
+   "next": "A program that reads a file with another encoding than the one that wrote it shows wrong characters or stops with an error.",
+   "then": "len('café') is 4 characters, but the encoded text is 5 bytes; read_bytes shows the raw bytes, with \\xc3\\xa9 for the accent.",
+   "watch": "Without encoding=, open uses the default of the computer, which differs between systems; always name UTF-8.",
+   "predict": "How many bytes does the word café take in UTF-8?"
+  },
+  "28": {
+   "goal": "keep a dictionary in a file for the next run",
+   "first": "shelve.open gives a shelf that works like a dictionary but keeps its keys and values in a file.",
+   "next": "A program that must remember a list between two runs stores it under a key and finds it again after a restart.",
+   "then": "Values are stored by pickling, so a shelf file is read by Python only, and closing the shelf writes the data.",
+   "watch": "Open only shelf files you made yourself: loading a stored value can run code from the file.",
+   "predict": "Which keys will the second shelf hold?"
+  },
+  "30": {
+   "goal": "turn data into plain text that other programs read",
+   "first": "json.dumps turns a dictionary with a list inside into text with double quotation marks; json.loads turns the text back.",
+   "next": "JSON is plain text, so programs in other languages and people can read the file, which a shelf file does not allow.",
+   "then": "The dictionary read back equals the original, so nothing was lost on the way through text.",
+   "watch": "JSON keeps only simple values: text, numbers, lists, dictionaries, True, False and None; a set or a date needs converting first.",
+   "predict": "Will json.loads(text) == data print True?"
+  },
+  "34": {
+   "goal": "read a story, fill its blanks and save a new file",
+   "first": "The program reads the story, replaces each capital-letter word with an answer, saves the new story and prints it.",
+   "next": "Reading, changing text in memory and writing a new file is the pattern of most text-processing programs.",
+   "then": "replace(word, answer, 1) changes only the first match and pop(0) takes the answers in order, so each blank gets its own answer.",
+   "watch": "The new story goes to panda_filled.txt; writing it back to panda.txt would destroy the original.",
+   "predict": "Which answer fills the second NOUN?"
+  },
+  "35": {
+   "goal": "search every text file of a folder for a pattern",
+   "first": "glob lists the .txt files, each file is split into lines, and every line that matches the pattern is printed with its file and line number.",
+   "next": "Searching a folder by program is faster and more complete than opening every file by eye, and the result can be saved.",
+   "then": "enumerate(lines, 1) gives the line numbers that a reader counts from 1; the capital SPAM is not matched, because the pattern is case-sensitive.",
+   "watch": "A pattern that matches by case misses 'SPAM'; re.IGNORECASE makes it match both.",
+   "predict": "Which files and lines will be printed?",
+   "compact": {
+    "first": "glob lists the .txt files; each is split into lines and matched.",
+    "next": "A program searches a whole folder faster than reading by eye.",
+    "then": "enumerate(lines, 1) counts from 1; capital SPAM is not matched."
+   }
+  },
+  "36": {
+   "goal": "make one multiple-choice question from a dictionary",
+   "first": "The program shuffles the states to pick the question and shuffles the capitals to make four lettered options, one of them the right one.",
+   "next": "A quiz generator must remember which option is right; the variable correct keeps it before the options are shuffled.",
+   "then": "random.seed(10) makes the shuffle repeat, so the same question appears on every run and the result can be checked.",
+   "watch": "Without random.seed every run gives another question, so a result cannot be compared with this slide.",
+   "predict": "Which state will the question ask about?",
+   "compact": {
+    "first": "Shuffling states and capitals makes a question with four options.",
+    "next": "correct keeps the right option before the shuffle.",
+    "then": "random.seed(10) repeats the same question on every run."
+   }
+  },
+  "37": {
+   "goal": "write a whole quiz and its answer key into two files",
+   "first": "One loop writes each question and its four options to the quiz file and the letter of the right option to the key file.",
+   "next": "Two files from one loop keep the quiz and its key in the same order, so no question and answer can drift apart.",
+   "then": "Both files are closed at the end, which saves their content; the key can then be used to mark the answers.",
+   "watch": "close both files, or the data may stay unsaved.",
+   "predict": "How many lines does quiz_key1.txt hold?",
+   "compact": {
+    "first": "One loop writes each question and the key's letter.",
+    "next": "Two files from one loop stay in the same order.",
+    "then": "Closing both files saves them; the key marks answers."
+   }
+  }
+ }
+}
