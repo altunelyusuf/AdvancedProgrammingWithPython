@@ -1,0 +1,432 @@
+{
+ "slides": {
+  "7": {
+   "goal": "see why split(',') is not enough",
+   "watch": "Quotes protect a comma inside a field.",
+   "predict": "How many fields does the reader find?",
+   "first": "One CSV line has three fields; the third holds a comma, so it is wrapped in double quotes.",
+   "next": "split() cuts at every comma and gives four pieces; csv.reader honours the quotes and gives three fields.",
+   "then": "A CSV file is a list of records, one per line; a record is a list of fields.",
+   "compact": {
+    "first": "Quoted comma inside.",
+    "next": "split: 4; reader: 3.",
+    "then": "Records of fields."
+   },
+   "watch_s": "Quotes keep a comma.",
+   "predict_s": "Fields found?"
+  },
+  "8": {
+   "goal": "read a CSV file into a list of rows",
+   "watch": "Every value is a string.",
+   "predict": "What type is the 30?",
+   "first": "A small stand-in for the book's example file is written in a fresh temporary folder.",
+   "next": "Open the file, pass it to csv.reader() and turn the reader into a list of rows.",
+   "then": "data[row][column] picks one value; every value is a string, even the 30.",
+   "compact": {
+    "first": "A temp stand-in file.",
+    "next": "reader into a list.",
+    "then": "data[row][col]: strings."
+   },
+   "watch_s": "newline='' for csv.",
+   "predict_s": "Type of the 30?"
+  },
+  "9": {
+   "goal": "read a CSV file row by row",
+   "watch": "line_num counts lines, not records.",
+   "predict": "What is Bob's row number?",
+   "first": "A StringIO stands in for the open file; Alice's note has a line break inside quotes.",
+   "next": "A for loop holds one row in memory; reader.line_num counts lines of the file, not records.",
+   "then": "A reader can be used once and has no length; call list() to keep the rows.",
+   "compact": {
+    "first": "StringIO for a file.",
+    "next": "line_num counts lines.",
+    "then": "Used once; no length."
+   },
+   "watch_s": "Quoted break: one record.",
+   "predict_s": "Bob's row number?"
+  },
+  "10": {
+   "goal": "skip the header row with next()",
+   "watch": "A header can span two lines.",
+   "predict": "What does the tricky header keep?",
+   "first": "A CSV text with a header row is read through a reader.",
+   "next": "next() takes one row off the reader; what is left is the data.",
+   "then": "The line_num test fails when the header spans two lines: its record ends on line 2 and is kept.",
+   "compact": {
+    "first": "A header row.",
+    "next": "next() takes the header.",
+    "then": "Two-line header is kept."
+   },
+   "watch_s": "line_num test can fail.",
+   "predict_s": "Tricky header keeps?"
+  },
+  "14": {
+   "goal": "write CSV with writer and writerow",
+   "watch": "writerow returns the characters written.",
+   "predict": "What does writerow return?",
+   "first": "A StringIO stands in for open('output.csv', 'w', newline='') and the writer wraps it.",
+   "next": "writerow() returns how many characters it wrote; it quotes a comma and turns numbers and None into text.",
+   "then": "The bytes show the CRLF that ends every record.",
+   "compact": {
+    "first": "StringIO stands in.",
+    "next": "Returns 21, 32, 19.",
+    "then": "CRLF ends records."
+   },
+   "watch_s": "None becomes empty.",
+   "predict_s": "What does it return?"
+  },
+  "15": {
+   "goal": "use tabs with delimiter and lineterminator",
+   "watch": "Words with spaces need no quotes with tabs.",
+   "predict": "What separates the fields?",
+   "first": "delimiter changes the character between fields; lineterminator changes what ends a record.",
+   "next": "writerows() writes a list of rows at once.",
+   "then": "Read it back with the same delimiter: the rows are the ones that were written.",
+   "compact": {
+    "first": "delimiter, lineterminator.",
+    "next": "writerows writes many.",
+    "then": "Same delimiter to read."
+   },
+   "watch_s": "Tabs need no quotes.",
+   "predict_s": "What separates fields?"
+  },
+  "16": {
+   "goal": "see the double-spaced file",
+   "watch": "Windows turns every line feed into CRLF.",
+   "predict": "How many records are read back?",
+   "first": "Two rows are written twice: as the book advises and as Windows would without newline=''.",
+   "next": "A TextIOWrapper asked for CRLF stands in for Windows; it is a stand-in, not a Windows run.",
+   "then": "Windows writes CR CR LF, and a reader finds an empty record after every row.",
+   "compact": {
+    "first": "Two rows, twice.",
+    "next": "A stand-in for Windows.",
+    "then": "CR CR LF: 4 records."
+   },
+   "watch_s": "newline='' avoids it.",
+   "predict_s": "Records read back?"
+  },
+  "17": {
+   "goal": "compare the six quoting constants",
+   "watch": "The escape character matters only for QUOTE_NONE.",
+   "predict": "Which constant escapes the comma?",
+   "first": "One row is written six times: it has a space, a comma, a number, None and an empty string.",
+   "next": "line() writes the row with one quoting constant and returns the text.",
+   "then": "QUOTE_MINIMAL quotes only what must be quoted; QUOTE_NONE escapes the comma instead.",
+   "compact": {
+    "first": "One row, six ways.",
+    "next": "line() returns text.",
+    "then": "MINIMAL; NONE escapes."
+   },
+   "watch_s": "Escape only for NONE.",
+   "predict_s": "Which escapes the comma?"
+  },
+  "18": {
+   "goal": "see the byte order mark",
+   "watch": "utf-8-sig removes the mark.",
+   "predict": "Where does the mark end up?",
+   "first": "Excel's CSV UTF-8 option starts the file with three bytes, a byte order mark.",
+   "next": "Decoded as utf-8 the mark stays as an invisible first character; utf-8-sig removes it.",
+   "then": "The mark ends up inside the first key, so row['Name'] would raise a KeyError.",
+   "compact": {
+    "first": "Three BOM bytes.",
+    "next": "utf-8 keeps; sig removes.",
+    "then": "BOM inside the first key."
+   },
+   "watch_s": "Pass encoding to open().",
+   "predict_s": "Where is the mark?"
+  },
+  "19": {
+   "goal": "read and write rows as dictionaries",
+   "watch": "A short row gets None.",
+   "predict": "What does Bob's Age read?",
+   "first": "DictReader uses the first row as keys; a short row gets None for the missing value.",
+   "next": "DictWriter writes the header from its field names.",
+   "then": "A missing key becomes an empty field.",
+   "compact": {
+    "first": "First row gives keys.",
+    "next": "writeheader from names.",
+    "then": "Missing key: empty."
+   },
+   "watch_s": "Short row: None.",
+   "predict_s": "Bob's Age?"
+  },
+  "22": {
+   "goal": "loop through the CSV files",
+   "watch": "The test is case-sensitive.",
+   "predict": "Which files are skipped?",
+   "first": "Four empty files stand in for the folder; one is text and one has a capital extension.",
+   "next": "Loop over the sorted names and skip what does not end in .csv.",
+   "then": "C.CSV is skipped because the test is case-sensitive.",
+   "compact": {
+    "first": "Four empty files.",
+    "next": "Skip non-.csv.",
+    "then": "C.CSV is skipped."
+   },
+   "watch_s": "Case-sensitive test.",
+   "predict_s": "Which are skipped?"
+  },
+  "23": {
+   "goal": "skip the first row safely",
+   "watch": "next(reader, None) never raises StopIteration.",
+   "predict": "What does an empty file give?",
+   "first": "Two texts: a file with a header and a row, and an empty file.",
+   "next": "next(reader, None) skips the header.",
+   "then": "An empty file gives None, not StopIteration.",
+   "compact": {
+    "first": "A file; an empty file.",
+    "next": "next(reader, None).",
+    "then": "Empty gives None."
+   },
+   "watch_s": "A default for next().",
+   "predict_s": "Empty file gives?"
+  },
+  "24": {
+   "goal": "write the new CSV files",
+   "watch": "writerows writes every remaining row.",
+   "predict": "How many lines remain in f1?",
+   "first": "Two small files stand in for the project's folder: each has a header row and some data rows.",
+   "next": "A function skips the header with next() and keeps the remaining rows in a list.",
+   "then": "writerows() writes every remaining row; each file has one line less.",
+   "compact": {
+    "first": "Two files with headers.",
+    "next": "remove_header skips one.",
+    "then": "One line less each."
+   },
+   "watch_s": "newline='' on write.",
+   "predict_s": "Lines left in f1?"
+  },
+  "25": {
+   "goal": "total a column",
+   "watch": "The values are text, so int() converts them.",
+   "predict": "What is the North total?",
+   "first": "Sales rows carry a region name each; the program adds up the sales per region.",
+   "next": "The values are text, so int() converts them before adding.",
+   "then": "The dictionary keeps one running total per region: North 180, South 80, East 40.",
+   "compact": {
+    "first": "Rows with a region.",
+    "next": "int() converts text.",
+    "then": "One total per region."
+   },
+   "watch_s": "Values are text.",
+   "predict_s": "North total?"
+  },
+  "29": {
+   "goal": "write one record in CSV, JSON and XML",
+   "watch": "CSV names the columns once.",
+   "predict": "Which format is the smallest?",
+   "first": "The same two people are written three ways; first CSV: a header and one line per person.",
+   "next": "JSON repeats the keys for every person; XML repeats opening and closing tags.",
+   "then": "CSV is the smallest, 28 characters against 58 and 111.",
+   "compact": {
+    "first": "CSV: header once.",
+    "next": "JSON repeats keys.",
+    "then": "28, 58, 111 characters."
+   },
+   "watch_s": "Structure per record.",
+   "predict_s": "Smallest format?"
+  },
+  "30": {
+   "goal": "read JSON into Python values",
+   "watch": "null becomes None, true becomes True.",
+   "predict": "What does null become?",
+   "first": "loads() reads JSON text and returns Python values: a dictionary with a list inside.",
+   "next": "null became None, true became True and the numbers kept their kind.",
+   "then": "The list of types shows str, int, NoneType, bool and list.",
+   "compact": {
+    "first": "loads gives a dict.",
+    "next": "null: None; true: True.",
+    "then": "Types of the values."
+   },
+   "watch_s": "Six JSON value types.",
+   "predict_s": "What is null?"
+  },
+  "31": {
+   "goal": "write JSON and read it back",
+   "watch": "A tuple becomes a list; a number key becomes text.",
+   "predict": "Does the round trip give the original?",
+   "first": "dumps() turns a Python value into JSON text: a tuple becomes a list, a number key a string, and non-ASCII letters are escaped.",
+   "next": "Reading it back does not give the original: the tuple is a list and the key 1 is the text '1'.",
+   "then": "indent=2 spreads the text over several lines for people to read.",
+   "compact": {
+    "first": "dumps: tuple, key, escape.",
+    "next": "Not equal to the original.",
+    "then": "indent=2 for people."
+   },
+   "watch_s": "Tuple becomes list.",
+   "predict_s": "Round trip equal?"
+  },
+  "32": {
+   "goal": "see what json.loads refuses",
+   "watch": "JSON has no NaN, yet it is accepted.",
+   "predict": "Which texts are refused?",
+   "first": "msg() reports what json.loads() says about a text: accepted, or the error and the column.",
+   "next": "A trailing comma, single quotes, Python's None and an empty text are all refused.",
+   "then": "NaN is accepted, though JSON has no NaN.",
+   "compact": {
+    "first": "msg() reports.",
+    "next": "Four are refused.",
+    "then": "NaN is accepted."
+   },
+   "watch_s": "JSON is strict.",
+   "predict_s": "Which are refused?"
+  },
+  "33": {
+   "goal": "write and read JSON files",
+   "watch": "A string that starts with the mark is refused.",
+   "predict": "Does load() equal the original?",
+   "first": "dump() writes JSON to a file; ensure_ascii=False keeps the letter as it is instead of a \\u escape.",
+   "next": "The bytes show the file as stored; load() reads it back and the value equals the original.",
+   "then": "Bytes with a byte order mark are accepted; a string that starts with the mark is refused.",
+   "compact": {
+    "first": "dump writes a file.",
+    "next": "Bytes; load equals.",
+    "then": "BOM: bytes yes, str no."
+   },
+   "watch_s": "ensure_ascii=False.",
+   "predict_s": "Load equals original?"
+  },
+  "37": {
+   "goal": "read XML: root, children, text, attributes",
+   "watch": "An empty element has the text None.",
+   "predict": "What is the type of age?",
+   "first": "A small XML document: the car element is empty and the two phone elements carry an attribute.",
+   "next": "fromstring() returns the root; looping over it gives its children; an empty element has the text None.",
+   "then": "get() reads an attribute and findall() collects every match; text is always a string.",
+   "compact": {
+    "first": "A small XML document.",
+    "next": "Root, children, None.",
+    "then": "get, findall; text is str."
+   },
+   "watch_s": "Convert numbers yourself.",
+   "predict_s": "Type of age?"
+  },
+  "38": {
+   "goal": "see whitespace and ParseError",
+   "watch": "Closing tags must match; there is one root.",
+   "predict": "Which texts raise ParseError?",
+   "first": "The spaces and line breaks between tags are kept as text of the parent and tail of the child.",
+   "next": "XML is strict: closing tags must match, there is one root and capital letters count.",
+   "then": "All three broken texts raise ParseError.",
+   "compact": {
+    "first": "Spaces stay as text.",
+    "next": "Strict rules.",
+    "then": "Three errors."
+   },
+   "watch_s": "Case counts.",
+   "predict_s": "Which raise ParseError?"
+  },
+  "39": {
+   "goal": "write XML with Element and SubElement",
+   "watch": "Text with < and & is escaped when written.",
+   "predict": "What happens to a < b?",
+   "first": "Element makes the root and SubElement adds a child; the text with < and & is escaped on writing.",
+   "next": "tostring() gives one long line; indent() adds line breaks and spaces for people.",
+   "then": "ElementTree.write() saves to a file or stream; xml_declaration=True adds the first line.",
+   "compact": {
+    "first": "Element, SubElement.",
+    "next": "tostring; indent.",
+    "then": "write with declaration."
+   },
+   "watch_s": "< becomes &lt;.",
+   "predict_s": "What happens to <?"
+  },
+  "40": {
+   "goal": "read a namespace and xsi:nil",
+   "watch": "i and a:i are different elements.",
+   "predict": "What is the full attribute name?",
+   "first": "The book writes a missing value as xsi:nil; the prefix xsi stands for a web address declared in the document.",
+   "next": "ElementTree shows the attribute under its full name in braces; it does not interpret nil: the text is None.",
+   "then": "A name in a namespace is written {address}name; i and a:i are different elements.",
+   "compact": {
+    "first": "xsi stands for an address.",
+    "next": "Full name in braces.",
+    "then": "{address}name."
+   },
+   "watch_s": "nil is not interpreted.",
+   "predict_s": "Full attribute name?"
+  },
+  "41": {
+   "goal": "read XML as a dictionary with xmltodict",
+   "watch": "One b gives a string; two give a list.",
+   "predict": "What does @type mark?",
+   "first": "parse() returns a dictionary; the attribute of phone has an @ in front of its key and its text is under #text.",
+   "next": "One b gives a string; two b elements give a list; a program must expect both.",
+   "then": "unparse() writes the dictionary back as XML and the round trip returns the same dictionary.",
+   "compact": {
+    "first": "@ for attributes.",
+    "next": "One: str; two: list.",
+    "then": "unparse round trip."
+   },
+   "watch_s": "#text holds text.",
+   "predict_s": "What does @type mark?"
+  },
+  "43": {
+   "goal": "see entities expand and defusedxml refuse",
+   "watch": "Each level multiplies the size by ten.",
+   "predict": "How many characters are produced?",
+   "first": "A tiny cousin of the billion laughs attack: entity b stands for ten copies of entity a, and a stands for lol.",
+   "next": "The standard parser expands the entities inside the document: 30 characters.",
+   "then": "defusedxml raises an error at once for entities, so the document is never expanded.",
+   "compact": {
+    "first": "b is ten copies of a.",
+    "next": "ElementTree expands: 30.",
+    "then": "defusedxml refuses."
+   },
+   "watch_s": "Each level times ten.",
+   "predict_s": "Characters produced?"
+  },
+  "47": {
+   "goal": "build a workbook to convert",
+   "watch": "append adds a row after the last one.",
+   "predict": "What does B2 hold?",
+   "first": "A new workbook has one sheet called Sales; it stands in for the book's spreadsheet files.",
+   "next": "append() adds a row after the last one; create_sheet() adds a second sheet.",
+   "then": "Save into memory and load again; the numbers stay numbers.",
+   "compact": {
+    "first": "Sheet Sales.",
+    "next": "append; create_sheet.",
+    "then": "Save, load, read B2."
+   },
+   "watch_s": "B2 holds 120.",
+   "predict_s": "B2 holds?"
+  },
+  "48": {
+   "goal": "write one CSV file per sheet",
+   "watch": "Each file is named after the workbook and the sheet.",
+   "predict": "How many rows in book-Costs?",
+   "first": "The same kind of workbook is built in memory: a Sales sheet with two rows and a Costs sheet with one.",
+   "next": "Loop over the sheets and write a file for each, named after the workbook and the sheet.",
+   "then": "Each row of a sheet becomes one CSV row: Sales 2 rows, Costs 1 row.",
+   "compact": {
+    "first": "Sales and Costs sheets.",
+    "next": "One file per sheet.",
+    "then": "Sales 2 rows; Costs 1."
+   },
+   "watch_s": "Name from the sheet.",
+   "predict_s": "Rows in Costs?"
+  }
+ },
+ "notes": {},
+ "titles": {},
+ "examples": {},
+ "stat": {},
+ "tables": {},
+ "cells": {},
+ "boxes": {},
+ "boxlabel": "IN SHORT",
+ "takeaways": {},
+ "replace": {},
+ "story": {},
+ "fresh": true,
+ "fit_code": true,
+ "merge_code": true,
+ "tile_font": "Consolas",
+ "code_font": {},
+ "row": [
+  25,
+  30,
+  32
+ ],
+ "connectors": {},
+ "resize": {}
+}
