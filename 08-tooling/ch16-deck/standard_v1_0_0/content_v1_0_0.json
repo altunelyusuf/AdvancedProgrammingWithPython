@@ -1,0 +1,400 @@
+{
+ "slides": {
+  "7": {
+   "goal": "open, ask and close a connection",
+   "watch": "A closed connection refuses every statement.",
+   "predict": "What is the answer row?",
+   "first": "connect() opens a database; ':memory:' keeps it in RAM only.",
+   "next": "execute() sends one statement and fetchone() takes the first row, a tuple.",
+   "then": "close() ends the connection, and the next statement raises ProgrammingError.",
+   "compact": {
+    "first": "':memory:' lives in RAM.",
+    "next": "execute, fetchone: a tuple.",
+    "then": "Closed: ProgrammingError."
+   },
+   "watch_s": "The error is caught.",
+   "predict_s": "The answer row?"
+  },
+  "10": {
+   "goal": "create a STRICT table and read its schema",
+   "watch": "STRICT makes each column type a rule.",
+   "predict": "Which tables are listed?",
+   "first": "STRICT makes each column type a rule; NOT NULL refuses a cat without a name.",
+   "next": "sqlite_schema is where SQLite keeps its own list of tables.",
+   "then": "PRAGMA table_info lists position, name, type, NOT NULL flag, default and key flag.",
+   "compact": {
+    "first": "STRICT: types are rules.",
+    "next": "sqlite_schema lists tables.",
+    "then": "table_info lists columns."
+   },
+   "watch_s": "Made in memory.",
+   "predict_s": "Which tables?"
+  },
+  "11": {
+   "goal": "compare a STRICT and a plain table",
+   "watch": "In a plain table the type is only a preference.",
+   "predict": "Which table stores Hello?",
+   "first": "Two tables have the same column; the first is STRICT, the second plain.",
+   "next": "The text Hello goes into both: STRICT refuses it, the plain table stores it.",
+   "then": "The text 42 becomes an integer in the STRICT table; typeof names the storage class.",
+   "compact": {
+    "first": "One STRICT, one plain.",
+    "next": "Hello: refused or stored.",
+    "then": "'42' becomes 42."
+   },
+   "watch_s": "Plain type: a preference.",
+   "predict_s": "Which stores Hello?"
+  },
+  "13": {
+   "goal": "insert rows and read them back",
+   "watch": "executemany runs one statement per tuple.",
+   "predict": "How many rows changed?",
+   "first": "A small table of cats is kept in memory.",
+   "next": "One row is typed into the statement; executemany adds two more.",
+   "then": "fetchall returns a list of tuples; the hidden rowid numbers rows from 1.",
+   "compact": {
+    "first": "Cats table in memory.",
+    "next": "One row; then two.",
+    "then": "fetchall; rowid from 1."
+   },
+   "watch_s": "One run per tuple.",
+   "predict_s": "Rows changed?"
+  },
+  "14": {
+   "goal": "see a rowid number reused",
+   "watch": "Without AUTOINCREMENT a freed number may return.",
+   "predict": "What id does the new row get?",
+   "first": "An INTEGER PRIMARY KEY column is another name for the rowid; SQLite numbers new rows itself.",
+   "next": "rowid and id are the same number; row 3 is deleted and a new row is added.",
+   "then": "The new row takes number 3 again.",
+   "compact": {
+    "first": "Key is the rowid.",
+    "next": "Delete row 3; add one.",
+    "then": "New row gets 3."
+   },
+   "watch_s": "Freed numbers return.",
+   "predict_s": "New id?"
+  },
+  "17": {
+   "goal": "narrow a result with WHERE, ORDER BY, LIMIT",
+   "watch": "The ? is filled from the tuple.",
+   "predict": "Who is heaviest of all?",
+   "first": "Three cats have a fur colour and a weight in kilograms.",
+   "next": "WHERE keeps the black cats and ORDER BY kg DESC puts the heaviest first.",
+   "then": "LIMIT 2 stops after two rows: Miguel and Zophie.",
+   "compact": {
+    "first": "Three cats.",
+    "next": "WHERE, ORDER BY.",
+    "then": "LIMIT 2."
+   },
+   "watch_s": "? from a tuple.",
+   "predict_s": "Heaviest of all?"
+  },
+  "19": {
+   "goal": "compare LIKE and GLOB",
+   "watch": "LIKE ignores case for the 26 ASCII letters only.",
+   "predict": "What does GLOB return for Zo*?",
+   "first": "A helper runs a statement and returns its rows, so each line stays short.",
+   "next": "1 means a match, 0 none; LIKE ignores case, GLOB does not.",
+   "then": "For é and É, LIKE finds no match.",
+   "compact": {
+    "first": "A helper q().",
+    "next": "1 matches, 0 not.",
+    "then": "LIKE: ASCII only."
+   },
+   "watch_s": "GLOB is case sensitive.",
+   "predict_s": "GLOB for Zo*?"
+  },
+  "20": {
+   "goal": "see that NULL is not a value",
+   "watch": "Comparing with NULL is never true.",
+   "predict": "Which query finds Mandy?",
+   "first": "A table for cats and a helper q() that runs a statement.",
+   "next": "Mandy's fur is NULL; count(*) counts rows and count(fur) skips the NULL.",
+   "then": "= NULL and != 'black' find nothing; only IS NULL finds Mandy.",
+   "compact": {
+    "first": "Table and helper.",
+    "next": "count(*) 3, count(fur) 2.",
+    "then": "Only IS NULL finds her."
+   },
+   "watch_s": "No value is known.",
+   "predict_s": "Which finds Mandy?"
+  },
+  "22": {
+   "goal": "change many rows and report them",
+   "watch": "RETURNING needs SQLite 3.35 or newer.",
+   "predict": "How many rows are updated?",
+   "first": "Three cats with weights; isolation_level=None saves each statement at once.",
+   "next": "One UPDATE changes every row the WHERE selects; rowcount says 2.",
+   "then": "DELETE ... RETURNING name hands back Jacob, the deleted row.",
+   "compact": {
+    "first": "Autocommit on.",
+    "next": "UPDATE: 2 rows.",
+    "then": "RETURNING: Jacob."
+   },
+   "watch_s": "Needs 3.35.",
+   "predict_s": "Rows updated?"
+  },
+  "23": {
+   "goal": "fill placeholders by position and by name",
+   "watch": "The value travels beside the statement.",
+   "predict": "What does the name query return?",
+   "first": "A ? takes the next value of a tuple; a :name takes the value of that key in a dictionary.",
+   "next": "An empty table of cats in memory is filled by the ? form.",
+   "then": "The value travels beside the statement, never inside it.",
+   "compact": {
+    "first": "? by position.",
+    "next": "Table filled.",
+    "then": ":name by key."
+   },
+   "watch_s": "Never inside the SQL.",
+   "predict_s": "Name query returns?"
+  },
+  "24": {
+   "goal": "see a pasted value rewrite a query",
+   "watch": "A placeholder keeps the text a plain value.",
+   "predict": "How many rows does the attack find?",
+   "first": "Two cats; a web form asks a visitor for a cat's name.",
+   "next": "Pasted into the statement, the text closes the quote and adds OR '1'='1', which is always true: 2 rows.",
+   "then": "Bound with a placeholder, the same text is only a name: 0 rows.",
+   "compact": {
+    "first": "Two cats; a form.",
+    "next": "Pasted: 2 rows.",
+    "then": "Bound: 0 rows."
+   },
+   "watch_s": "Always-true clause.",
+   "predict_s": "Rows for the attack?"
+  },
+  "28": {
+   "goal": "keep or undo with a transaction",
+   "watch": "In autocommit, every statement is saved at once.",
+   "predict": "What is the count after rollback?",
+   "first": "In autocommit mode every statement is saved at once unless you open a transaction; n() reads the row count.",
+   "next": "Inside the transaction the new row is visible; rollback throws it away.",
+   "then": "Commit makes the change permanent and ends the transaction.",
+   "compact": {
+    "first": "Autocommit; n() counts.",
+    "next": "Rollback: 0 rows.",
+    "then": "Commit: 1 row."
+   },
+   "watch_s": "BEGIN opens one.",
+   "predict_s": "Count after rollback?"
+  },
+  "29": {
+   "goal": "see that a failing statement changes nothing",
+   "watch": "A statement is atomic.",
+   "predict": "How many rows remain?",
+   "first": "A table whose column refuses NULL; n() reads the number of rows.",
+   "next": "Three rows in one statement; the third breaks the rule, so the whole statement is refused.",
+   "then": "The rows 1 and 2 were undone too; a good insert then adds two.",
+   "compact": {
+    "first": "NOT NULL column.",
+    "next": "Whole statement refused.",
+    "then": "0 rows, then 2."
+   },
+   "watch_s": "All or none.",
+   "predict_s": "Rows remaining?"
+  },
+  "31": {
+   "goal": "commit or roll back with a with block",
+   "watch": "A with block commits or rolls back.",
+   "predict": "How many rows are left?",
+   "first": "A table that refuses NULL, and n(), which reads the row count.",
+   "next": "Leaving the with block without an error commits the insert.",
+   "then": "An error inside the block rolls back every change in it, the good row 2 too.",
+   "compact": {
+    "first": "NOT NULL; n().",
+    "next": "No error: commit.",
+    "then": "Error: roll back."
+   },
+   "watch_s": "Rows left: 1.",
+   "predict_s": "Rows left?"
+  },
+  "32": {
+   "goal": "see that with conn does not close",
+   "watch": "closing() closes at the end of its block.",
+   "predict": "Does the connection still answer?",
+   "first": "A with block on the connection ends a transaction; it does not close the connection.",
+   "next": "contextlib.closing() closes the connection at the end of its block.",
+   "then": "Then the next statement is refused with ProgrammingError.",
+   "compact": {
+    "first": "with does not close.",
+    "next": "closing() closes.",
+    "then": "Next statement refused."
+   },
+   "watch_s": "Still answers.",
+   "predict_s": "Still answers?"
+  },
+  "34": {
+   "goal": "alter and drop tables",
+   "watch": "DROP COLUMN needs SQLite 3.35.",
+   "predict": "What does the old row hold in kg?",
+   "first": "A table with one row shows what the changes do.",
+   "next": "A column is added and one is renamed; the old row keeps NULL in the new column.",
+   "then": "DROP COLUMN, DROP TABLE IF EXISTS and DROP TABLE leave nothing: the count is 0.",
+   "compact": {
+    "first": "One row.",
+    "next": "ADD, RENAME.",
+    "then": "DROP: nothing left."
+   },
+   "watch_s": "Old row: NULL.",
+   "predict_s": "kg for the old row?"
+  },
+  "36": {
+   "goal": "see which searches use an index",
+   "watch": "SEARCH uses an index, SCAN reads every row.",
+   "predict": "Which query searches?",
+   "first": "An index on the fur column is a sorted list that points to the rows.",
+   "next": "EXPLAIN QUERY PLAN says how SQLite would run a query; the first word is kept.",
+   "then": "Only the query on the indexed column searches; the other two scan.",
+   "compact": {
+    "first": "Index on fur.",
+    "next": "EXPLAIN QUERY PLAN.",
+    "then": "SEARCH, SCAN, SCAN."
+   },
+   "watch_s": "SEARCH or SCAN.",
+   "predict_s": "Which searches?"
+  },
+  "37": {
+   "goal": "see a database file and VACUUM",
+   "watch": "DELETE keeps the space; VACUUM gives it back.",
+   "predict": "Is the file smaller after DELETE?",
+   "first": "A new folder and a path in it; no database file exists yet.",
+   "next": "connect() creates the file; 2,000 rows of 100 characters fill it.",
+   "then": "DELETE leaves the file as big as before; VACUUM rebuilds it smaller.",
+   "compact": {
+    "first": "No file yet.",
+    "next": "connect() makes it.",
+    "then": "DELETE same; VACUUM smaller."
+   },
+   "watch_s": "Space is kept.",
+   "predict_s": "Smaller after DELETE?"
+  },
+  "41": {
+   "goal": "switch on foreign keys",
+   "watch": "Foreign keys are off until you switch them on.",
+   "predict": "Is meal 99 accepted?",
+   "first": "SQLite does not enforce foreign keys until you switch them on, once per connection.",
+   "next": "ing.meal_id must name a row of meals; REFERENCES points to its primary key.",
+   "then": "Meal 1 exists, so flour is accepted; meal 99 does not, so salt is refused.",
+   "compact": {
+    "first": "Off until switched on.",
+    "next": "meal_id must exist.",
+    "then": "Flour in; salt refused."
+   },
+   "watch_s": "Once per connection.",
+   "predict_s": "Meal 99 accepted?"
+  },
+  "42": {
+   "goal": "compare INNER JOIN and LEFT JOIN",
+   "watch": "The number in cat_id is the id of the cat.",
+   "predict": "Who is missing from INNER JOIN?",
+   "first": "Two tables: the cats, and the vaccinations they received.",
+   "next": "Mandy has no vaccination yet; cat_id holds the id of the cat.",
+   "then": "INNER JOIN drops Mandy; LEFT JOIN keeps her with None for the vaccine.",
+   "compact": {
+    "first": "Cats and vaccinations.",
+    "next": "Mandy has no shot.",
+    "then": "INNER drops; LEFT keeps."
+   },
+   "watch_s": "cat_id is an id.",
+   "predict_s": "Who is missing?"
+  },
+  "43": {
+   "goal": "copy a database with backup",
+   "watch": "The copy is a snapshot.",
+   "predict": "How many rows after a later change?",
+   "first": "A memory database with two cats; memory databases vanish when the program ends.",
+   "next": "backup() copies every page of the source into a database in a file.",
+   "then": "The copy is a snapshot: a later change to the source does not reach it.",
+   "compact": {
+    "first": "Two cats in memory.",
+    "next": "backup() copies pages.",
+    "then": "Copy stays at 2."
+   },
+   "watch_s": "A snapshot.",
+   "predict_s": "Rows after a change?"
+  },
+  "44": {
+   "goal": "turn a database into SQL text",
+   "watch": "iterdump yields statements one line at a time.",
+   "predict": "What does the dump start with?",
+   "first": "A database with one table and one row.",
+   "next": "iterdump() yields the SQL statements that rebuild the database.",
+   "then": "executescript() runs the whole text at once; the new database holds the same row.",
+   "compact": {
+    "first": "One table, one row.",
+    "next": "iterdump gives SQL.",
+    "then": "executescript replays it."
+   },
+   "watch_s": "One line at a time.",
+   "predict_s": "How does it start?"
+  },
+  "45": {
+   "goal": "copy a closed database file",
+   "watch": "Commit and close before copying.",
+   "predict": "Why close first?",
+   "first": "A database file in a new folder, opened with connect() and a path.",
+   "next": "Commit and close first: a copy of a file that is being written can be broken.",
+   "then": "The file is an ordinary file, so shutil copies it; the copy opens like any database.",
+   "compact": {
+    "first": "A file in a new folder.",
+    "next": "Commit and close.",
+    "then": "shutil.copyfile."
+   },
+   "watch_s": "Close, then copy.",
+   "predict_s": "Why close first?"
+  },
+  "48": {
+   "goal": "find bad data with a join",
+   "watch": "Year-month-day text compares correctly.",
+   "predict": "Whose shot is dated before birth?",
+   "first": "Two cats and their shots are typed in; Toby's FVRCP shot is dated before his birth.",
+   "next": "Dates written year-month-day compare correctly as text.",
+   "then": "LEFT JOIN, GROUP BY and HAVING find Zophie and Toby with fewer than two kinds.",
+   "compact": {
+    "first": "Two cats typed in.",
+    "next": "Text dates compare.",
+    "then": "Zophie and Toby."
+   },
+   "watch_s": "Toby's FVRCP.",
+   "predict_s": "Whose shot is early?"
+  },
+  "49": {
+   "goal": "find meals you can cook",
+   "watch": "A meal with none missing can be cooked.",
+   "predict": "Which meal can be cooked?",
+   "first": "One table holds a meal and one ingredient per row.",
+   "next": "Two meals and what they need; have is what the kitchen holds.",
+   "then": "For each meal count the missing ingredients; the Omelette has none missing.",
+   "compact": {
+    "first": "One ingredient per row.",
+    "next": "have: egg, butter...",
+    "then": "Omelette has none missing."
+   },
+   "watch_s": "None missing.",
+   "predict_s": "Which can be cooked?"
+  }
+ },
+ "notes": {},
+ "titles": {},
+ "examples": {},
+ "stat": {},
+ "tables": {},
+ "cells": {},
+ "boxes": {},
+ "boxlabel": "IN SHORT",
+ "takeaways": {},
+ "replace": {},
+ "story": {},
+ "fresh": true,
+ "fit_code": true,
+ "merge_code": true,
+ "tile_font": "Consolas",
+ "code_font": {},
+ "row": [
+  23
+ ],
+ "connectors": {},
+ "resize": {}
+}
