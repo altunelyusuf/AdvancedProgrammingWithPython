@@ -1,0 +1,297 @@
+{
+ "slides": {
+  "7": {
+   "goal": "turn a date into the epoch count",
+   "watch": "The 32-bit end is in 2038.",
+   "predict": "What does second 0 print?",
+   "first": "timegm() turns a UTC date into the seconds counted from 1 January 1970, 00:00 UTC.",
+   "next": "Second 0 is the epoch; 2**31 - 1 is the last second a signed 32-bit counter holds.",
+   "then": "One second later the counter wraps to the most negative number: December 1901.",
+   "compact": {
+    "first": "timegm: date to count.",
+    "next": "0 is 1970; 2**31-1 is 2038.",
+    "then": "Wraps to 1901."
+   },
+   "watch_s": "32 bits end in 2038.",
+   "predict_s": "Second 0 prints?"
+  },
+  "8": {
+   "goal": "compare the three clocks",
+   "watch": "Only monotonic clocks suit durations.",
+   "predict": "Which clock can be set by hand?",
+   "first": "get_clock_info() tells whether a clock only moves forward and whether the system can set it.",
+   "next": "Two lists stand in for clocks: a wall clock set back gives a negative difference.",
+   "then": "To time a duration, use a monotonic clock and compare with a bound.",
+   "compact": {
+    "first": "get_clock_info().",
+    "next": "Lists stand in for clocks.",
+    "then": "Monotonic for durations."
+   },
+   "watch_s": "time() can be set.",
+   "predict_s": "Which can be set?"
+  },
+  "10": {
+   "goal": "see what sleep() promises",
+   "watch": "sleep() promises a minimum only.",
+   "predict": "What does sleep() return?",
+   "first": "sleep() pauses at least the time asked and returns None.",
+   "next": "A loop that sleeps after its work adds the work to every round; a fixed tick does not.",
+   "then": "3600 rounds drift by about 72 seconds; the fixed tick does not.",
+   "compact": {
+    "first": "Pause at least 0.2.",
+    "next": "Work adds to each round.",
+    "then": "Drift: 3670.98 vs 3599.0."
+   },
+   "watch_s": "Minimum, not exact.",
+   "predict_s": "Returns?"
+  },
+  "11": {
+   "goal": "build a stopwatch with laps",
+   "watch": "Each lap is the clock minus the last lap.",
+   "predict": "What is lap 2 in total?",
+   "first": "A list holds the time, so key presses can be simulated; the real program calls time.time().",
+   "next": "Each press adds a gap to the clock; a lap is the clock minus the last lap.",
+   "then": "The total is the clock minus the start: 3.56, 8.63, 17.68, 19.11.",
+   "compact": {
+    "first": "A list as clock.",
+    "next": "Lap = clock - last.",
+    "then": "Total = clock - start."
+   },
+   "watch_s": "Gaps are simulated.",
+   "predict_s": "Total at lap 2?"
+  },
+  "15": {
+   "goal": "do timedelta arithmetic",
+   "watch": "A timedelta has no months.",
+   "predict": "What are the .seconds?",
+   "first": "A timedelta stores days, seconds and microseconds: 36548 seconds remain besides 11 days.",
+   "next": "There is no month or year unit: their lengths vary.",
+   "then": "Thirty years of 365 days are 7 days short of thirty calendar years.",
+   "compact": {
+    "first": "Days, seconds.",
+    "next": "No months.",
+    "then": "Leap days missing."
+   },
+   "watch_s": "seconds is a part.",
+   "predict_s": "What are .seconds?"
+  },
+  "16": {
+   "goal": "write a moment as text",
+   "watch": "%j is the day of the year.",
+   "predict": "What is %w for Tuesday?",
+   "first": "strftime() writes a moment as text; each % directive stands for a part.",
+   "next": "12-hour clock, names of weekday and month, day of the year, weekday number.",
+   "then": "isoformat() and fromisoformat() store a moment as text and read it back.",
+   "compact": {
+    "first": "strftime directives.",
+    "next": "04:29 PM; day 307.",
+    "then": "ISO pair round trip."
+   },
+   "watch_s": "%w: Sunday is 0.",
+   "predict_s": "%w for Tuesday?"
+  },
+  "17": {
+   "goal": "read text into a moment",
+   "watch": "Two-digit years switch at 69.",
+   "predict": "Which texts raise ValueError?",
+   "first": "strptime() reads text with a format that must match exactly.",
+   "next": "Two texts in another form raise ValueError.",
+   "then": "The %y directive maps 69 to 1969 and 68 to 2068.",
+   "compact": {
+    "first": "Format must match.",
+    "next": "Two raise ValueError.",
+    "then": "68 is 2068; 69 is 1969."
+   },
+   "watch_s": "Exact match.",
+   "predict_s": "Which raise?"
+  },
+  "19": {
+   "goal": "compare naive and aware datetimes",
+   "watch": "Mixing them raises TypeError.",
+   "predict": "Are naive and aware equal?",
+   "first": "A naive datetime has no zone; replace(tzinfo=UTC) makes an aware one.",
+   "next": "They are not equal, and subtracting them raises TypeError.",
+   "then": "The same timestamp prints with a different offset in each zone.",
+   "compact": {
+    "first": "naive vs aware.",
+    "next": "Not equal; TypeError.",
+    "then": "Same moment, three offsets."
+   },
+   "watch_s": "Zone is data.",
+   "predict_s": "Equal?"
+  },
+  "20": {
+   "goal": "see a day with 23 hours",
+   "watch": "A wall day is not always 24 hours.",
+   "predict": "How long is the real day?",
+   "first": "A day in New York crosses the spring clock change.",
+   "next": "The wall difference is one day; in UTC it is 23 hours.",
+   "then": "fold=1 picks the second 01:30 in November: UTC hour 6 against 5, yet they compare equal.",
+   "compact": {
+    "first": "ZoneInfo New York.",
+    "next": "wall 1 day; real 23 h.",
+    "then": "fold picks the repeat."
+   },
+   "watch_s": "Equal despite fold.",
+   "predict_s": "Real day length?"
+  },
+  "24": {
+   "goal": "run a program and capture its output",
+   "watch": "capture_output gives bytes.",
+   "predict": "What does text=True change?",
+   "first": "subprocess.run() starts a child Python process and waits for it.",
+   "next": "capture_output collects stdout and stderr as bytes; the return code is 0.",
+   "then": "text=True gives str instead of bytes.",
+   "compact": {
+    "first": "A child process.",
+    "next": "Bytes, return code 0.",
+    "then": "text=True gives str."
+   },
+   "watch_s": "stdout and stderr apart.",
+   "predict_s": "What changes?"
+  },
+  "25": {
+   "goal": "start a process and wait for it",
+   "watch": "poll() does not wait.",
+   "predict": "What does poll() give first?",
+   "first": "Popen() starts a process without waiting; poll() asks whether it ended.",
+   "next": "poll() gives None while it runs; wait() blocks and gives 0.",
+   "then": "A missing program raises FileNotFoundError; check=True raises CalledProcessError.",
+   "compact": {
+    "first": "Popen starts.",
+    "next": "None, then 0.",
+    "then": "Two errors."
+   },
+   "watch_s": "wait() blocks.",
+   "predict_s": "poll() first?"
+  },
+  "26": {
+   "goal": "read exit codes",
+   "watch": "A signal gives a negative code.",
+   "predict": "What does a killed process give?",
+   "first": "code_of() runs a child and returns its exit code.",
+   "next": "Normal end is 0, sys.exit(3) is 3, an uncaught error is 1.",
+   "then": "A process ended by a signal gives minus the signal number: -9 and -15.",
+   "compact": {
+    "first": "code_of returns code.",
+    "next": "0, 3, 1.",
+    "then": "-9 and -15."
+   },
+   "watch_s": "Signal: negative.",
+   "predict_s": "Killed gives?"
+  },
+  "27": {
+   "goal": "see shell injection",
+   "watch": "Quoting or a list stops it.",
+   "predict": "Which calls inject?",
+   "first": "A name with ; echo INJECTED is put into a command.",
+   "next": "With shell=True the shell runs the second command.",
+   "then": "shlex.quote() and an argument list both keep it one name.",
+   "compact": {
+    "first": "A hostile name.",
+    "next": "shell=True injects.",
+    "then": "quote or list is safe."
+   },
+   "watch_s": "Never trust names.",
+   "predict_s": "Which inject?"
+  },
+  "32": {
+   "goal": "run jobs in time and priority order",
+   "watch": "Equal times use the priority.",
+   "predict": "Which job runs first?",
+   "first": "A scheduler built on a fake clock runs instantly.",
+   "next": "Four jobs are entered with a delay and a priority.",
+   "then": "They run by time, then priority: now, two, five-0, five.",
+   "compact": {
+    "first": "Fake clock.",
+    "next": "Delay, priority.",
+    "then": "now, two, five-0, five."
+   },
+   "watch_s": "Lower number first.",
+   "predict_s": "Which first?"
+  },
+  "33": {
+   "goal": "find the next cron run",
+   "watch": "Fields are minute, hour, weekday.",
+   "predict": "When does the weekday job run?",
+   "first": "matches() tests one cron field: a star or a comma list.",
+   "next": "next_run() steps forward one minute until all fields match.",
+   "then": "Weekdays at 09:30 give Wed 14 Oct; Friday midnight gives Fri 16 Oct.",
+   "compact": {
+    "first": "matches one field.",
+    "next": "Step a minute at a time.",
+    "then": "Wed 14; Fri 16."
+   },
+   "watch_s": "Sunday is 0.",
+   "predict_s": "Weekday job runs?"
+  },
+  "37": {
+   "goal": "count down in a loop",
+   "watch": "The sound needs a sound card.",
+   "predict": "How many seconds are counted?",
+   "first": "A list stands in for the clock so nothing waits.",
+   "next": "The loop prints the time left and counts it down.",
+   "then": "Five seconds are counted; the alarm sound is not played here.",
+   "compact": {
+    "first": "List as clock.",
+    "next": "Print, count down.",
+    "then": "5 seconds counted."
+   },
+   "watch_s": "No sound card.",
+   "predict_s": "Seconds counted?"
+  },
+  "38": {
+   "goal": "line up the lap table",
+   "watch": "rjust pads on the left.",
+   "predict": "How wide is the total?",
+   "first": "Four rows hold the lap number, the total and the lap time.",
+   "next": "rjust() pads each number to a fixed width.",
+   "then": "The columns line up: widths 2, 6 and 6.",
+   "compact": {
+    "first": "Four rows.",
+    "next": "rjust pads.",
+    "then": "Columns line up."
+   },
+   "watch_s": "Pad to a width.",
+   "predict_s": "Width of total?"
+  },
+  "39": {
+   "goal": "find Friday the 13th",
+   "watch": "weekday() is 4 for Friday.",
+   "predict": "Which is the first date?",
+   "first": "A loop steps one day at a time from 13 October 2026.",
+   "next": "It keeps the days where day is 13 and weekday() is 4.",
+   "then": "The first is 2026-11-13 and the tenth is 2032-08-13.",
+   "compact": {
+    "first": "Step day by day.",
+    "next": "day 13 and weekday 4.",
+    "then": "10 dates found."
+   },
+   "watch_s": "4 is Friday.",
+   "predict_s": "First date?"
+  }
+ },
+ "notes": {},
+ "titles": {},
+ "examples": {},
+ "stat": {},
+ "tables": {},
+ "cells": {},
+ "boxes": {},
+ "boxlabel": "IN SHORT",
+ "takeaways": {},
+ "replace": {},
+ "story": {},
+ "fresh": true,
+ "fit_code": true,
+ "merge_code": true,
+ "tile_font": "Consolas",
+ "code_font": {},
+ "row": [
+  10,
+  27,
+  38
+ ],
+ "connectors": {},
+ "resize": {}
+}
