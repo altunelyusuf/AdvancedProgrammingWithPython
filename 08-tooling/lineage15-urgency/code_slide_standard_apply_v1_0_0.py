@@ -334,6 +334,40 @@ if __name__ == "__main__":
         runs[0].text = v
         for r in runs[1:]: r._r.getparent().remove(r._r)
     for k, v in raw.get("notes", {}).items(): prs.slides[int(k) - 1].notes_slide.notes_text_frame.text = v
+    def set_text(tf, text, keep_runs=0):
+        pa = tf.paragraphs[0]
+        runs = list(pa.runs)
+        runs[keep_runs].text = text
+        for r in runs[keep_runs + 1:]: r._r.getparent().remove(r._r)
+        for extra in list(tf.paragraphs)[1:]: extra._p.getparent().remove(extra._p)
+    # the everyday-picture cards become worked examples; analogy tables and boxes state the meaning in code
+    for k, v in raw.get("examples", {}).items():
+        sl = prs.slides[int(k) - 1]
+        heads = [sh for sh in sl.shapes if sh.name == "card head" and "everyday picture" in sh.text_frame.text.lower()]
+        for h in heads:
+            set_text(h.text_frame, "An example")
+            body = min((sh for sh in sl.shapes if sh.name == "card text" and sh.top >= h.top), key=lambda z: z.top)
+            set_text(body.text_frame, v)
+    for k, v in raw.get("stat", {}).items():
+        for sh in prs.slides[int(k) - 1].shapes:
+            if sh.name == "stat label" and "everyday picture" in sh.text_frame.text: set_text(sh.text_frame, v)
+    for k, rows in raw.get("tables", {}).items():
+        tb = next(sh for sh in prs.slides[int(k) - 1].shapes if sh.has_table).table
+        for i, txt in enumerate(rows): set_text(tb.cell(i, 1).text_frame, txt)
+    for k, v in raw.get("boxes", {}).items():
+        for sh in prs.slides[int(k) - 1].shapes:
+            if sh.name == "analogy" and sh.has_text_frame:
+                runs = [r for pa in sh.text_frame.paragraphs for r in pa.runs]
+                runs[0].text = raw.get("boxlabel", "IN CODE") + "  "
+                if len(runs) > 1: runs[1].text = v
+                for r in runs[2:]: r._r.getparent().remove(r._r)
+    from pptx.enum.shapes import MSO_CONNECTOR
+    from pptx.dml.color import RGBColor
+    for k, lines in raw.get("connectors", {}).items():
+        sl = prs.slides[int(k) - 1]
+        for x1, y1, x2, y2 in lines:
+            ln = sl.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, emu(x1), emu(y1), emu(x2), emu(y2))
+            ln.name = "arrow"; ln.line.color.rgb = RGBColor(0xD9, 0x82, 0x2B); ln.line.width = emu(0.03)
     done, failed = apply(prs, content, int(ch))
     prs.save(out)
     n = len(code_slides(prs))
