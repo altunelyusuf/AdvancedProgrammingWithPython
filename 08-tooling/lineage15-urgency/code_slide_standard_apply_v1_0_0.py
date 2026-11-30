@@ -12,7 +12,7 @@ Usage: code_slide_standard_apply_v1_0_0.py IN.pptx CONTENT.json OUT.pptx CHAPTER
 import ast, os, copy, json, re, sys
 from lxml import etree
 from pptx import Presentation
-from pptx.util import Emu
+from pptx.util import Emu, Pt
 
 IN = 914400
 NS = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main", "p": "http://schemas.openxmlformats.org/presentationml/2006/main"}
@@ -99,6 +99,9 @@ def code_slides(prs):
     return [(i, s) for i, s in enumerate(prs.slides, 1) if any(sh.name == "code" for sh in s.shapes)]
 
 
+ROW = set()
+
+
 def apply(prs, content, chapter):
     done, failed = [], []
     for no, s in code_slides(prs):
@@ -137,7 +140,17 @@ def apply(prs, content, chapter):
         # 2. balloons
         band_done = False; bal_done = False
         code_boxes = [sh for sh in s.shapes if sh.name == "code"]
-        if need_bal and c.get("compact") and c.get("watch_s") and c.get("predict_s") and code_boxes:
+        if no in ROW and need_bal and c.get("compact") and c.get("watch_s") and c.get("predict_s") and code_boxes:
+            # row mode (content key 'row': [slides]): the three balloons stand side by side under the code, the watch-out and predict boxes in one line under them (for code too wide to leave a column beside it)
+            y0 = max((sh.top + sh.height) / IN for sh in code_boxes) + 0.10; cw = (9.18 - 0.2) / 3
+            for k, (label, key) in enumerate((("First,", "first"), ("Next,", "next"), ("Then,", "then"))):
+                x = 0.40 + k * (cw + 0.1)
+                tree.append(sp_oval(S.nid(), x, y0 + 0.03, 0.30, str(k + 1)))
+                tree.append(sp_round(S.nid(), "balloon", x + 0.36, y0, cw - 0.36, 0.36, "FFF4E0", "D9822B", [run(label + " ", 9, "B7791F", bold=True), run(lc(c["compact"][key]), 9, "1F2933")], adj=18000, lins=109728))
+            tree.append(sp_round(S.nid(), "watch out", 0.40, y0 + 0.42, 4.54, 0.34, "FBE3DC", None, [run("Watch out: " + c["watch_s"], 9, "1F2933", font="Trebuchet MS")]))
+            tree.append(sp_round(S.nid(), "predict first", 5.04, y0 + 0.42, 4.54, 0.34, "DDF0F1", None, [run("Predict first: " + c["predict_s"], 9, "1F2933")]))
+            band_done = True
+        if not band_done and need_bal and c.get("compact") and c.get("watch_s") and c.get("predict_s") and code_boxes:
             le = max((sh.left + sh.width) / IN for sh in code_boxes); cb = max((sh.top + sh.height) / IN for sh in code_boxes)
             for sh in s.shapes:
                 if sh.name == "result label" and sh.width > emu(3.8): sh.width = emu(3.6)
@@ -349,6 +362,62 @@ if __name__ == "__main__":
     for sl in prs.slides:
         for sh in list(sl.shapes):
             if sh.name == "chip" and sh.has_text_frame and sh.text_frame.text.strip() in (">>>", ">>"): sh._element.getparent().remove(sh._element)
+    # the '>>> ' prompt at the start of a code line goes (the ruling: no prompts); the indent that follows it stays
+    for sl in prs.slides:
+        for sh in sl.shapes:
+            if sh.name == "code" and sh.has_text_frame:
+                for pa in sh.text_frame.paragraphs:
+                    rs = list(pa.runs)
+                    if rs and rs[0].text.startswith(">>> "):
+                        rs[0].text = rs[0].text[4:]
+                        if rs[0].text == "": rs[0]._r.getparent().remove(rs[0]._r)
+    # content key 'merge_code' true: the code boxes of a slide become ONE code box (one example per slide, as the page's chapter-code tab lists it); the shapes below the last box move up by the gap this closes
+    if raw.get("merge_code"):
+        for sl_no, sl in enumerate(prs.slides, 1):
+            cb = sorted([sh for sh in sl.shapes if sh.name == "code" and sh.has_text_frame], key=lambda z: z.top)
+            if len(cb) < 2: continue
+            first, last = cb[0], cb[-1]; old_bottom = last.top + last.height; last_top = last.top
+            new_h = sum(sh.height for sh in cb)
+            for sh in cb[1:]:
+                for pa in sh.text_frame.paragraphs: first.text_frame._txBody.append(copy.deepcopy(pa._p))
+                sh._element.getparent().remove(sh._element)
+            first.height = new_h
+            dy = old_bottom - (first.top + new_h)
+            if sl_no in set(raw.get("row", [])): continue   # row mode keeps the visuals where they are: the band under the code holds the balloons
+            for sh in sl.shapes:
+                if sh is not first and sh.top >= last_top and sh.name not in ("title", "chip", "takeaway", "accent", "slide number"): sh.top = sh.top - dy
+    # content key 'tile_font' (a font name): result tiles and labels that are not code boxes but use Courier New take that font, so only code boxes are code frames
+    if raw.get("tile_font"):
+        for sl in prs.slides:
+            for sh in sl.shapes:
+                if sh.name != "code" and sh.has_text_frame:
+                    for pa in sh.text_frame.paragraphs:
+                        for r in pa.runs:
+                            if r.font.name == "Courier New": r.font.name = raw["tile_font"]
+    # content key 'code_font' {slide: pt}: the code of that slide is set in the given size (a smaller size leaves room for the balloons beside the code)
+    for k, pt in raw.get("code_font", {}).items():
+        for sh in prs.slides[int(k) - 1].shapes:
+            if sh.name == "code" and sh.has_text_frame:
+                for pa in sh.text_frame.paragraphs:
+                    for r in pa.runs: r.font.size = Pt(pt)
+    # a code box wider than its longest line (Courier advance 0.6 em, margins 0.1 in each side) is narrowed to fit, so the balloons find their place beside it; set content key 'fit_code' true
+    if raw.get("fit_code"):
+        for sl in prs.slides:
+            for sh in sl.shapes:
+                if sh.name == "code" and sh.has_text_frame:
+                    rs = [r for pa in sh.text_frame.paragraphs for r in pa.runs if r.font.size]
+                    if not rs: continue
+                    fs = max(r.font.size.pt for r in rs)
+                    need = max(len(pa.text) for pa in sh.text_frame.paragraphs) * fs * 0.6 / 72.0 + 0.42
+                    if need < sh.width / IN: sh.width = int(max(need, 2.5) * IN)
+    # story slides: the label run (WHO, WHAT ...) goes and the shape holds one full sentence of the content file key 'story' {slide: {shape name: sentence}}
+    for k, d in raw.get("story", {}).items():
+        for sh in prs.slides[int(k) - 1].shapes:
+            if sh.name in d and sh.has_text_frame:
+                rs = [r for pa in sh.text_frame.paragraphs for r in pa.runs]
+                if len(rs) >= 2: rs[0]._r.getparent().remove(rs[0]._r); rs = rs[1:]
+                rs[0].text = d[sh.name]
+                for r in rs[1:]: r._r.getparent().remove(r._r)
     for k, v in raw.get("titles", {}).items():
         t = next(sh for sh in prs.slides[int(k) - 1].shapes if sh.name == "title")
         runs = [r for pa in t.text_frame.paragraphs for r in pa.runs]
@@ -396,6 +465,7 @@ if __name__ == "__main__":
         for x1, y1, x2, y2 in lines:
             ln = sl.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, emu(x1), emu(y1), emu(x2), emu(y2))
             ln.name = "arrow"; ln.line.color.rgb = RGBColor(0xD9, 0x82, 0x2B); ln.line.width = emu(0.03)
+    ROW.update(int(x) for x in raw.get("row", []))
     done, failed = apply(prs, content, int(ch))
     for k, v in raw.get("takeaways", {}).items():   # a takeaway line that must be reworded (content file key 'takeaways')
         t = next(sh for sh in prs.slides[int(k) - 1].shapes if sh.name == "takeaway")
