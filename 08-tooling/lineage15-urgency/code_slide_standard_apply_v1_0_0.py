@@ -336,6 +336,9 @@ if __name__ == "__main__":
                     for cell in r.cells:
                         for pa in cell.text_frame.paragraphs:
                             for ru in pa.runs: ru.font.size = Pt(fsz[0])
+                            pa._p.get_or_add_endParaRPr().set('sz', str(int(fsz[0] * 100)))   # empty cells keep their line height otherwise
+                            for ru in list(pa.runs):
+                                if ru.text == '': ru._r.getparent().remove(ru._r)   # an empty run is laid out at the default size
             if hh is not None:
                 if sh.has_table:
                     rows = sh.table.rows; tot = sum(r.height for r in rows)
@@ -382,6 +385,10 @@ if __name__ == "__main__":
                 runs[0].text = raw.get("boxlabel", "IN CODE") + "  "
                 if len(runs) > 1: runs[1].text = v
                 for r in runs[2:]: r._r.getparent().remove(r._r)
+    for k, pairs in raw.get("replace", {}).items():   # any shape whose text starts with OLD gets the single text NEW
+        for old, new in pairs:
+            for sh in prs.slides[int(k) - 1].shapes:
+                if sh.has_text_frame and sh.text_frame.text.strip().startswith(old) and sh.text_frame.paragraphs[0].runs: set_text(sh.text_frame, new)
     from pptx.enum.shapes import MSO_CONNECTOR
     from pptx.dml.color import RGBColor
     for k, lines in raw.get("connectors", {}).items():
