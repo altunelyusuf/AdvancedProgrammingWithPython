@@ -100,6 +100,7 @@ def code_slides(prs):
 
 
 ROW = set()
+FRESH = False
 
 
 def apply(prs, content, chapter):
@@ -114,12 +115,13 @@ def apply(prs, content, chapter):
         title = next((sh for sh in s.shapes if sh.name == "title"), None)
         if title is None: failed.append((no, "no title")); continue
         have_bal = [sh for sh in s.shapes if sh.name == "explanation" and re.match(r"^(First|Next|Then)\s*[:,]", sh.text_frame.text)]
+        if FRESH: have_bal = []   # content key 'fresh': the old First:/Next:/Then: captions give way to the three new balloons
         need_bal = len(have_bal) < 3
         if need_bal and not all(c.get(k) for k in ("first", "next", "then")): failed.append((no, "balloons missing in content")); continue
         if not c.get("goal") or not c.get("watch"): failed.append((no, "goal or watch missing")); continue
         # 0. the one-line explanation of the old layout and the two result balloons give way: the balloons say it, and the second result balloon becomes the takeaway line (as in chapter 11)
         for sh in list(s.shapes):
-            if sh.name == "explanation" and sh not in have_bal and not re.match(r"^(First|Next|Then)\s*[:,]", sh.text_frame.text): tree.remove(sh._element)
+            if sh.name == "explanation" and sh not in have_bal and (FRESH or not re.match(r"^(First|Next|Then)\s*[:,]", sh.text_frame.text)): tree.remove(sh._element)
             if sh.name == "note card" and not have_bal: tree.remove(sh._element)
         rb = sorted([sh for sh in s.shapes if sh.name == "result balloon"], key=lambda z: z.left)
         takeaway = rb[-1].text_frame.text if rb else None
@@ -466,6 +468,7 @@ if __name__ == "__main__":
             ln = sl.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, emu(x1), emu(y1), emu(x2), emu(y2))
             ln.name = "arrow"; ln.line.color.rgb = RGBColor(0xD9, 0x82, 0x2B); ln.line.width = emu(0.03)
     ROW.update(int(x) for x in raw.get("row", []))
+    FRESH = bool(raw.get("fresh"))
     done, failed = apply(prs, content, int(ch))
     for k, v in raw.get("takeaways", {}).items():   # a takeaway line that must be reworded (content file key 'takeaways')
         t = next(sh for sh in prs.slides[int(k) - 1].shapes if sh.name == "takeaway")
