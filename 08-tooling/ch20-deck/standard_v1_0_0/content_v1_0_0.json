@@ -1,0 +1,311 @@
+{
+ "slides": {
+  "7": {
+   "goal": "start the Gmail sign-in",
+   "watch": "Without a credentials file there is no sign-in.",
+   "predict": "Is the program logged in?",
+   "first": "ezgmail.init() looks for a credentials file in the working folder, here a fresh empty one.",
+   "next": "The error says the file is missing; the scope is Gmail's full-access address.",
+   "then": "LOGGED_IN stays False: no sign-in took place.",
+   "compact": {
+    "first": "A fresh empty folder.",
+    "next": "Missing file error.",
+    "then": "LOGGED_IN is False."
+   },
+   "watch_s": "Credentials file first.",
+   "predict_s": "Logged in?"
+  },
+  "8": {
+   "goal": "send a message with EZGmail",
+   "watch": "The Gmail service here is a stand-in.",
+   "predict": "Who is the sender?",
+   "first": "A MagicMock replaces the Gmail service, so nothing is sent.",
+   "next": "send() builds the message; the call is read back from the mock.",
+   "then": "The decoded message shows To, From, Subject and the text.",
+   "compact": {
+    "first": "MagicMock as service.",
+    "next": "send() builds a message.",
+    "then": "Decode what was sent."
+   },
+   "watch_s": "Nothing leaves.",
+   "predict_s": "Sender?"
+  },
+  "9": {
+   "goal": "read and search mail",
+   "watch": "A search returns threads, not strings.",
+   "predict": "What does the search send to Gmail?",
+   "first": "A message dictionary stands in for what Gmail returns.",
+   "next": "GmailMessage reads sender, subject and body from it.",
+   "then": "search() passes its text as the query q; the empty result is a list.",
+   "compact": {
+    "first": "A message dictionary.",
+    "next": "sender, subject, body.",
+    "then": "Query is RoboCop."
+   },
+   "watch_s": "Threads come back.",
+   "predict_s": "Query sent?"
+  },
+  "10": {
+   "goal": "reply to a message",
+   "watch": "A reply keeps the thread.",
+   "predict": "Which thread is used?",
+   "first": "A message with a sender and a subject stands in for the mail received.",
+   "next": "reply() sends a message in the same thread to the sender.",
+   "then": "The thread id T1 is kept and the subject stays RoboCop.",
+   "compact": {
+    "first": "A received message.",
+    "next": "reply sends in thread.",
+    "then": "Thread T1 kept."
+   },
+   "watch_s": "Same thread.",
+   "predict_s": "Thread used?"
+  },
+  "11": {
+   "goal": "download an attachment safely",
+   "watch": "A file name from outside is not safe.",
+   "predict": "Where does the file end up?",
+   "first": "A message with one attachment named ../tulips.txt stands in; the mock returns its bytes.",
+   "next": "downloadAllAttachments() is asked to save into the folder inbox.",
+   "then": "The folder inbox stays empty; tulips.txt lands in the working folder.",
+   "compact": {
+    "first": "A hostile file name.",
+    "next": "Save into inbox.",
+    "then": "File escapes inbox."
+   },
+   "watch_s": "Never trust a name.",
+   "predict_s": "Where is it?"
+  },
+  "16": {
+   "goal": "build a message with EmailMessage",
+   "watch": "Plain text first, then the alternative.",
+   "predict": "What is the best body?",
+   "first": "EmailMessage holds the headers and a plain text body.",
+   "next": "add_alternative() adds HTML; add_attachment() adds a file.",
+   "then": "walk() lists every part; get_body() prefers html.",
+   "compact": {
+    "first": "Headers and text.",
+    "next": "Alternative; attachment.",
+    "then": "walk lists parts."
+   },
+   "watch_s": "HTML is preferred.",
+   "predict_s": "Best body?"
+  },
+  "17": {
+   "goal": "write headers with accents",
+   "watch": "A header cannot hold a line break.",
+   "predict": "What is refused?",
+   "first": "A subject with a check mark and an address with accents are set.",
+   "next": "The subject is encoded on the wire; parseaddr() splits name and address.",
+   "then": "A value with a line break and Bcc is refused: header injection.",
+   "compact": {
+    "first": "Accents in headers.",
+    "next": "Encoded subject.",
+    "then": "Line break refused."
+   },
+   "watch_s": "Injection blocked.",
+   "predict_s": "What is refused?"
+  },
+  "18": {
+   "goal": "upgrade to an encrypted connection",
+   "watch": "STARTTLS comes after the greeting.",
+   "predict": "What is the socket after starttls?",
+   "first": "A local test server gets a made-up certificate; nothing leaves this machine.",
+   "next": "ehlo() shows that the server offers starttls.",
+   "then": "starttls() answers 220 and the socket becomes an SSLSocket.",
+   "compact": {
+    "first": "Local test server.",
+    "next": "ehlo shows starttls.",
+    "then": "220; SSLSocket."
+   },
+   "watch_s": "Encrypt after hello.",
+   "predict_s": "Socket type?"
+  },
+  "19": {
+   "goal": "see SMTP refusals",
+   "watch": "One refusal is a dictionary.",
+   "predict": "When is an exception raised?",
+   "first": "A test server refuses any address that contains the word refused.",
+   "next": "sendmail() returns a dictionary of refused recipients when others were accepted.",
+   "then": "When all are refused, SMTPRecipientsRefused is raised.",
+   "compact": {
+    "first": "Server refuses one.",
+    "next": "Refused ones returned.",
+    "then": "All refused: raised."
+   },
+   "watch_s": "Check the result.",
+   "predict_s": "Raised when?"
+  },
+  "20": {
+   "goal": "compare envelope and headers",
+   "watch": "Receivers come from the envelope.",
+   "predict": "Did the boss get the mail?",
+   "first": "A test server keeps what it receives; the text has headers for Jon only.",
+   "next": "sendmail() takes the sender and the receivers as arguments.",
+   "then": "Both receivers got it; the boss is not named in the text.",
+   "compact": {
+    "first": "Server keeps mail.",
+    "next": "Envelope lists receivers.",
+    "then": "Boss not in text."
+   },
+   "watch_s": "Bcc works this way.",
+   "predict_s": "Boss got it?"
+  },
+  "25": {
+   "goal": "build a gateway address",
+   "watch": "Two carriers share one domain.",
+   "predict": "How many domains are there?",
+   "first": "A dictionary maps carriers to gateway domains.",
+   "next": "address() joins the number and the domain.",
+   "then": "Four carriers use three domains; Verizon and Xfinity Mobile share one.",
+   "compact": {
+    "first": "Carrier to domain.",
+    "next": "number plus domain.",
+    "then": "4 carriers, 3 domains."
+   },
+   "watch_s": "Domains are shared.",
+   "predict_s": "How many domains?"
+  },
+  "26": {
+   "goal": "count text segments",
+   "watch": "The alphabet decides the limit.",
+   "predict": "Which text needs UCS-2?",
+   "first": "A set holds the GSM-7 characters; any other character needs UCS-2.",
+   "next": "Limits are 160 or 153 per piece in GSM-7, 70 or 67 in UCS-2.",
+   "then": "The dotless i makes the last text UCS-2.",
+   "compact": {
+    "first": "GSM-7 set.",
+    "next": "Limits per piece.",
+    "then": "Dotless i: UCS-2."
+   },
+   "watch_s": "One character changes it.",
+   "predict_s": "Needs UCS-2?"
+  },
+  "31": {
+   "goal": "publish with one POST",
+   "watch": "The request is prepared, not sent.",
+   "predict": "What is the content type?",
+   "first": "A Request is prepared but never sent.",
+   "next": "The method, the address and the body are read off it.",
+   "then": "The length is 13 and no content type was set.",
+   "compact": {
+    "first": "Prepared request.",
+    "next": "POST, address, body.",
+    "then": "13; type None."
+   },
+   "watch_s": "Nothing is sent.",
+   "predict_s": "Content type?"
+  },
+  "32": {
+   "goal": "send title, priority and tags",
+   "watch": "Headers carry only latin-1.",
+   "predict": "What fails in a header?",
+   "first": "Title, Tags and Priority go in headers of the prepared request.",
+   "next": "The three values come back unchanged.",
+   "then": "A title with a dotless i cannot be encoded in latin-1.",
+   "compact": {
+    "first": "Three headers.",
+    "next": "Values unchanged.",
+    "then": "Encode error."
+   },
+   "watch_s": "Headers are latin-1.",
+   "predict_s": "What fails?"
+  },
+  "33": {
+   "goal": "parse the message stream",
+   "watch": "One JSON object per line.",
+   "predict": "How many are messages?",
+   "first": "Three lines stand in for the stream: one open event and two messages.",
+   "next": "Each line is read with json.loads().",
+   "then": "The times are printed in UTC; a missing title shows a dash.",
+   "compact": {
+    "first": "Three stream lines.",
+    "next": "loads per line.",
+    "then": "Time in UTC."
+   },
+   "watch_s": "One object per line.",
+   "predict_s": "How many messages?"
+  },
+  "34": {
+   "goal": "measure a topic name",
+   "watch": "A topic name works like a password.",
+   "predict": "How many bits does it hold?",
+   "first": "A name of 18 letters and digits holds at most about 107 bits.",
+   "next": "A guessable 8-letter name holds 47.6 bits.",
+   "then": "secrets.token_urlsafe(18) gives 24 characters with 144 bits.",
+   "compact": {
+    "first": "18 characters.",
+    "next": "8 letters: 47.6.",
+    "then": "token_urlsafe: 144."
+   },
+   "watch_s": "Randomness matters.",
+   "predict_s": "Bits in name?"
+  },
+  "37": {
+   "goal": "find the unsubscribe link",
+   "watch": "The link text is the clue.",
+   "predict": "Which link is found?",
+   "first": "A parser class remembers the href of each link it passes.",
+   "next": "The data of a link is tested for the word unsubscribe.",
+   "then": "Only the first link is kept; the header is split by commas.",
+   "compact": {
+    "first": "Parser remembers href.",
+    "next": "Test link text.",
+    "then": "One link kept."
+   },
+   "watch_s": "Header split.",
+   "predict_s": "Link found?"
+  },
+  "38": {
+   "goal": "decide on an umbrella",
+   "watch": "A missing chance counts as zero.",
+   "predict": "Is Friday an umbrella day?",
+   "first": "Two forecast periods stand in for the weather service answer.",
+   "next": "A None chance becomes 0; the umbrella rule is 50 or more.",
+   "then": "The word rain is absent from both texts; the chance decides.",
+   "compact": {
+    "first": "Two periods.",
+    "next": "None becomes 0.",
+    "then": "Chance decides."
+   },
+   "watch_s": "Word is not enough.",
+   "predict_s": "Friday umbrella?"
+  },
+  "39": {
+   "goal": "control a computer by mail, safely",
+   "watch": "Only listed commands run.",
+   "predict": "Which mails run a command?",
+   "first": "The password is compared with compare_digest(); the name must be in the allowed list.",
+   "next": "Only a listed name starts a program.",
+   "then": "A wrong password and an unlisted name are refused; hello runs.",
+   "compact": {
+    "first": "Password first.",
+    "next": "Allowed list only.",
+    "then": "Only hello runs."
+   },
+   "watch_s": "Never run mail text.",
+   "predict_s": "Which runs?"
+  }
+ },
+ "notes": {},
+ "titles": {},
+ "examples": {},
+ "stat": {},
+ "tables": {},
+ "cells": {},
+ "boxes": {},
+ "boxlabel": "IN SHORT",
+ "takeaways": {},
+ "replace": {},
+ "story": {},
+ "fresh": true,
+ "fit_code": true,
+ "merge_code": true,
+ "tile_font": "Consolas",
+ "code_font": {},
+ "row": [
+  31,
+  38
+ ],
+ "connectors": {},
+ "resize": {}
+}
