@@ -369,6 +369,11 @@ if __name__ == "__main__":
             ln = sl.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, emu(x1), emu(y1), emu(x2), emu(y2))
             ln.name = "arrow"; ln.line.color.rgb = RGBColor(0xD9, 0x82, 0x2B); ln.line.width = emu(0.03)
     done, failed = apply(prs, content, int(ch))
+    for k, v in raw.get("takeaways", {}).items():   # a takeaway line that must be reworded (content file key 'takeaways')
+        t = next(sh for sh in prs.slides[int(k) - 1].shapes if sh.name == "takeaway")
+        runs = [r for pa in t.text_frame.paragraphs for r in pa.runs]
+        runs[0].text = v
+        for r in runs[1:]: r._r.getparent().remove(r._r)
     prs.save(out)
     n = len(code_slides(prs))
     print("code slides %d, done %d, failed %d" % (n, len(done), len(failed)))

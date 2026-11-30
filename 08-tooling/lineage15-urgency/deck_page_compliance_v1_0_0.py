@@ -85,6 +85,17 @@ def main():
             if ANALOGY.search(t or ""): bad.append(f"deck s{d['n']}: {ANALOGY.search(t).group(0)}")
     body = html.unescape(raw)
     for m in ANALOGY.finditer(body): bad.append("page: " + m.group(0))
+    import importlib.util as iu
+    sp = iu.spec_from_file_location("toc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck_toc_sync_v1_0_0.py")); tm = iu.module_from_spec(sp); sp.loader.exec_module(tm)
+    prs = Presentation(deck)
+    for i, sl in enumerate(prs.slides, 1):
+        for sh in sl.shapes:
+            if getattr(sh, "has_table", False) and sh.has_table:
+                for r in sh.table.rows:
+                    for c in r.cells:
+                        m = ANALOGY.search(c.text)
+                        if m: bad.append(f"deck s{i} table: {m.group(0)}")
+    res["contents-tables"] = [f"s{a}: row {b} still '{c}'" for a, b, c in tm.stale(prs)]
     res["no-analogy"] = bad[:40] + ([f"... {len(bad)} total"] if len(bad) > 40 else [])
     ok = 0
     print(f"ch{nn}  deck={os.path.basename(deck)}  page={os.path.basename(page)}")
