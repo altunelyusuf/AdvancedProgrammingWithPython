@@ -14,6 +14,7 @@ Stories: ST_L20_Decks1214, ST_L20_Decks1517, ST_L20_Decks1820, all Done, each wi
 
 Disclosed:
 - Story two: the list command of deck_text 1.0.0 flagged slide 16.19 because its sentence names the SQL operator LIKE. I made 1.0.1 (a new file, 1.0.0 unchanged) that flags a comparison word in lower case only, and used it for the review lists of stories two and three; the sentence is unchanged and the first story's list reads the same under 1.0.1.
+- The final reading of the containment objective is recorded after the closure step (registers 1.265.0 and 1.266.0): my first attempt to write it stopped on a version clash that my script did not report, and I wrote it again once I saw the register lacked it. The reading itself (0) was taken before the closure.
 - Profile_Adaptive was used. The vendored BRSF is v5.5.47 while v5.5.49 exists; the tools used are the same versions.
 
 Not touched (exclusions of the mission): chapters 1 to 11 and 21 to 25 (chapters 1 to 9 still fail D3 on about 110 code slides), the reader-notes and fit findings, the 14 version-check failures that were there before, and the pages, documents and exams.
