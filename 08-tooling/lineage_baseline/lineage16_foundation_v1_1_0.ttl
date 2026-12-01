@@ -1,0 +1,57 @@
+@prefix backlog: <http://example.org/backlog#> .
+@prefix ex: <http://example.org/sen0414-ch2125corr-lineage#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+ex:Register a backlog:Backlog ;
+    rdfs:label "Chapter decks wording, credit and record backlog"@en ;
+    backlog:memberOfContainer ex:Register_Ch2125corr ;
+    backlog:hasIdentifier "Backlog_SEN0414_Decks16" ;
+    backlog:appliesDefinitionOfDone ex:DoD16 ;
+    backlog:backlogForMission ex:Mission_16 ;
+    backlog:hasCommitment ex:Commit16 ;
+    backlog:belongsToLineage ex:L_16 .
+ex:DoD16 a backlog:DefinitionOfDone ;
+    rdfs:label "Definition of Done of the chapter decks wording, credit and record lineage"@en ;
+    backlog:belongsToLineage ex:L_16 ;
+    rdfs:comment "Written for this lineage. A story is Done only when each criterion below has a check run in the current turn with its output saved in the repository, and a verify task re-runs it from the files and not from the builder's report. A check that cannot be run, or a result that is not shown, leaves the story open." ;
+    backlog:hasDoDCriterion ex:DoD16_LeadWords , ex:DoD16_Unchanged , ex:DoD16_Credit , ex:DoD16_Record , ex:DoD16_DeckChecks , ex:DoD16_Outside .
+ex:DoD16_LeadWords a backlog:DoDCriterion ; rdfs:label "No numbered balloon starts with First, Next or Then"@en ;
+    backlog:hasCheckQuery "Run 08-tooling/deck_gap_measure_v1_0_0.py count and read the lead column of each chapter the story covers." ;
+    backlog:hasCriterionStatus backlog:NotYetEnforceable ;
+    backlog:hasExpectedResult "lead=0 for every deck the story covers." ;
+    rdfs:comment "Runs on the new deck versions; no new version exists yet." .
+ex:DoD16_Unchanged a backlog:DoDCriterion ; rdfs:label "Code, results, notes, slides and shapes stay as released"@en ;
+    backlog:hasCheckQuery "Run 08-tooling/deck_gap_measure_v1_0_0.py compare OLD NEW for each new deck version against the version before it." ;
+    backlog:hasCriterionStatus backlog:NotYetEnforceable ;
+    backlog:hasExpectedResult "RESULT unchanged apart from the lead words, with no DIFF line (the chapter 23 credit line is the one named change of its story)." ;
+    rdfs:comment "Runs on the new deck versions; no new version exists yet." .
+ex:DoD16_Credit a backlog:DoDCriterion ; rdfs:label "Every picture credit names its source"@en ;
+    backlog:hasCheckQuery "Run 08-tooling/deck_gap_measure_v1_0_0.py count and read the vague_credit column; read the credit of chapter 23 slide 26 against 03-materials/ch23/assets/story_images_v1_0_0.json." ;
+    backlog:hasCriterionStatus backlog:NotYetEnforceable ;
+    backlog:hasExpectedResult "vague_credit=0 and the credit names the file, author and licence the image record holds." ;
+    rdfs:comment "The credit is changed by ST16_Credit_Ch23." .
+ex:DoD16_Record a backlog:DoDCriterion ; rdfs:label "The materials record names the newest deck of each chapter and conforms"@en ;
+    backlog:hasCheckQuery "Run 08-tooling/deck_gap_measure_v1_0_0.py count and read named_in_record; validate the new record against 03-materials/sen0414_page_shapes_v1_0_0.ttl and the CME record shapes." ;
+    backlog:hasCriterionStatus backlog:NotYetEnforceable ;
+    backlog:hasExpectedResult "named_in_record=1 for all 25 chapters and no shape violation." ;
+    rdfs:comment "The record is changed by ST16_Record_Decks." .
+ex:DoD16_DeckChecks a backlog:DoDCriterion ; rdfs:label "Each new deck passes the reader-notes and material checks"@en ;
+    backlog:hasCheckQuery "Run 08-tooling/sen0414_reader_notes_check_v1_0_0.py DECK and 08-tooling/cme_material_check_v1_0_2.py DECK PAGE --taught lambda on each new deck." ;
+    backlog:hasCriterionStatus backlog:NotYetEnforceable ;
+    backlog:hasExpectedResult "The same result as the deck before it: RESULT CLEAN for the notes and no FAIL line the earlier deck did not have." ;
+    rdfs:comment "Runs on the new deck versions." .
+ex:DoD16_Outside a backlog:DoDCriterion ; rdfs:label "Only decks, the record, the register and this lineage's tools change"@en ;
+    backlog:hasCheckQuery "List the files changed since the commit that opened the lineage (git diff --name-only) and sort them by area." ;
+    backlog:hasCriterionStatus backlog:NotYetEnforceable ;
+    backlog:hasExpectedResult "Every file lies in 03-materials/chNN (deck files), the materials record, 07-lineage or 08-tooling; none is a page, exam, lab or rdodi file." ;
+    rdfs:comment "Read at each story's evidence." .
+ex:Commit16 a backlog:Commitment ; rdfs:label "This backlog commits to chapter decks whose balloons, credits and record read as the mission states"@en ;
+    backlog:belongsToLineage ex:L_16 ; backlog:commitsToDefinitionOfDone ex:DoD16 ; backlog:commitsToGoal ex:Goal_L16_Mission ; backlog:commitsToObjective ex:Obj_L16_Mission .
+ex:Blueprint16 a backlog:Blueprint ; rdfs:label "What the chapter decks wording, credit and record lineage is about"@en ;
+    backlog:belongsToLineage ex:L_16 ; backlog:blueprintFor ex:Register ; backlog:hasDomainEntity ex:DE16_Deck .
+ex:Blueprint16Root a backlog:Blueprint ; rdfs:label "What the chapter decks wording, credit and record lineage is about (register root)"@en ;
+    backlog:belongsToLineage ex:L_16 ; backlog:blueprintFor ex:Register_Ch2125corr ; backlog:hasDomainEntity ex:DE16_Deck .
+ex:Session16_Backlog a backlog:RegisterSession ; rdfs:label "The session that wrote the backlog records of Lineage 16"@en ;
+    backlog:sessionFor ex:Register ; backlog:sessionConductedBy "claude-session" ;
+    backlog:sessionStartedAt "2026-12-01T12:40:00"^^xsd:dateTime ; backlog:sessionEndedAt "2026-12-01T13:10:00"^^xsd:dateTime ; backlog:stateVerifiedAtStart true ;
+    backlog:hasSessionScopeNote "Set out to write the backlog records of Lineage 16 (backlog, Definition of Done, commitment, blueprint). The stories, goals and objectives are written by the BRSF lineage template at their stages. Left alone: tasks, iterations and packages (planning stage) and every file outside 07-lineage and 08-tooling." .
