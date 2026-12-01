@@ -1,0 +1,106 @@
+{
+ "_version": "9.115.0",
+ "_note": "Made from the chapter-code manifest 03-materials/ch25/page/chapter_code_ch25_v1_2_0.json (same code, same order): one cell per manifest example, name = the example's name.",
+ "Starting a thread": [
+  [
+   "import threading, time\nprint('Start of program.')\ndef takeANap():\n    time.sleep(0.5)\n    print('Wake up!')\nthreadObj = threading.Thread(target=takeANap)\nthreadObj.start()\nprint('End of program.')\nthreadObj.join()\nbox = []\ndef f():\n    me = threading.current_thread()\n    box.append((me.name, threading.active_count()))\nt = threading.Thread(target=f)\nt.start(); t.join()\nprint(box[0], threading.current_thread().name)",
+   ""
+  ]
+ ],
+ "The arguments of the target": [
+  [
+   "import threading\ndef go(sep):\n    t = threading.Thread(target=print, kwargs={'sep': sep},\n                         args=['Cats', 'Dogs', 'Frogs'])\n    t.start(); t.join()\ngo(' & ')\ngo('& ')\nt = threading.Thread(target=print('Now', 'not later'))\nt.start(); t.join()\nprint('thread alive:', t.is_alive())",
+   ""
+  ]
+ ],
+ "The life of a Thread object": [
+  [
+   "import threading\ndef f(): pass\na = threading.Thread(target=f)\na.start(); a.join()\ntry:\n    a.start()\nexcept RuntimeError as e:\n    print('RuntimeError:', e)\ndef boom():\n    raise ValueError('boom')\ndef hook(args):\n    print('hook:', repr(args.exc_value))\nthreading.excepthook = hook\nt = threading.Thread(target=boom); t.start(); t.join()\nprint('main continues')",
+   ""
+  ]
+ ],
+ "join(): waiting for a thread": [
+  [
+   "import threading, time\nt = threading.Thread(target=time.sleep, args=[0.6]); t.start()\nr = t.join(0.1)\nprint('join(0.1) returned', r, '| alive:', t.is_alive())\nt.join()\nprint('join() waited | alive:', t.is_alive())\nu = threading.Thread(target=print)\ntry:\n    u.join()\nexcept RuntimeError as e:\n    print('RuntimeError:', e)",
+   ""
+  ]
+ ],
+ "Daemon threads": [
+  [
+   "import threading, time\ntmpl = '''import threading, time\ndef f():\n    time.sleep(0.5); print('late')\nthreading.Thread(target=f, daemon=%s).start()\nprint('end')'''\nfor flag in (True, False):\n    out = py(tmpl % flag)\n    print('daemon=%s prints' % flag, out.split())\nt = threading.Thread(target=time.sleep, args=[0.2]); t.start()\ntry:\n    t.daemon = True\nexcept RuntimeError as e:\n    print('RuntimeError:', e)",
+   ""
+  ]
+ ],
+ "The downloader as printed": [
+  [
+   "import threading\nthreads = []\nfor i in range(0, 140, 10):\n    start, end = max(i, 1), i + 9\n    t = threading.Thread(target=downloadXkcd, args=(start, end))\n    threads.append(t)\ntry:\n    for t in threads:\n        t.join()\nexcept RuntimeError as e:\n    print('RuntimeError:', e)\nprint('comic pages requested:', len(requested()))",
+   ""
+  ]
+ ],
+ "The downloader with start()": [
+  [
+   "import threading\nthreads = []\nfor i in range(0, 140, 10):\n    start, end = max(i, 1), i + 9\n    t = threading.Thread(target=downloadXkcd, args=(start, end))\n    threads.append(t)\n    t.start()\nfor t in threads:\n    t.join()\npages = requested()\nmissing = [n for n in range(1, 140) if n not in pages]\nprint('requested', len(pages), '| never requested', len(missing))\nprint(missing[:3], '...', missing[-1])\nskipped_png(pages)",
+   ""
+  ]
+ ],
+ "Lost updates": [
+  [
+   "import threading, time\ndef trial(use_lock):\n    box = [0]; lk = threading.Lock()\n    def f():\n        if use_lock: lk.acquire()\n        v = box[0]; time.sleep(0.05); box[0] = v + 1\n        if use_lock: lk.release()\n    ts = [threading.Thread(target=f) for _ in range(2)]\n    for t in ts: t.start()\n    for t in ts: t.join()\n    return box[0]\nprint('no lock  :', [trial(False) for _ in range(3)])\nprint('with lock:', [trial(True) for _ in range(3)])",
+   ""
+  ]
+ ],
+ "Locks": [
+  [
+   "import threading\nbox = [0]; lk = threading.Lock()\ndef f():\n    for _ in range(100000):\n        with lk:\n            box[0] += 1\nts = [threading.Thread(target=f) for _ in range(4)]\nfor t in ts: t.start()\nfor t in ts: t.join()\nprint('4 threads x 100000 with a lock:', box[0])\nrk = threading.RLock(); lk.acquire(); rk.acquire()\nprint('Lock again, 0.2 s :', lk.acquire(timeout=0.2))\nprint('RLock again       :', rk.acquire(timeout=0.2))",
+   ""
+  ]
+ ],
+ "Deadlock": [
+  [
+   "import threading, time\na, b = threading.Lock(), threading.Lock()\ndef f(x, y):\n    with x:\n        time.sleep(0.1)\n        with y:\n            pass\nt1 = threading.Thread(target=f, args=(a, b), daemon=True)\nt2 = threading.Thread(target=f, args=(b, a), daemon=True)\nt1.start(); t2.start(); t1.join(0.5); t2.join(0.5)\nprint('alive after 0.5 s:', t1.is_alive(), t2.is_alive())",
+   ""
+  ]
+ ],
+ "Semaphores": [
+  [
+   "import threading, time\ndef trial(limit):\n    inside, top, lk = [0], [0], threading.Lock()\n    sem = threading.BoundedSemaphore(limit)\n    def f():\n        with sem:\n            with lk:\n                inside[0] += 1\n                top[0] = max(top[0], inside[0])\n            time.sleep(0.1)\n            with lk:\n                inside[0] -= 1\n    ts = [threading.Thread(target=f) for _ in range(6)]\n    for t in ts: t.start()\n    for t in ts: t.join()\n    return top[0]\nprint('most inside, Semaphore(2):', trial(2))\nprint('most inside, Semaphore(6):', trial(6))",
+   ""
+  ]
+ ],
+ "Queues and events": [
+  [
+   "import threading, queue\nq, got = queue.Queue(), []\ndef consumer():\n    for x in iter(q.get, None):\n        got.append(x)\nt = threading.Thread(target=consumer); t.start()\nfor i in range(5): q.put(i)\nq.put(None); t.join()\nprint('consumer received', got)\nimport time\nev, seen = threading.Event(), []\ndef wait():\n    ev.wait(); seen.append('woke')\nw = threading.Thread(target=wait)\nw.start(); time.sleep(0.2)\nprint('before set():', seen); ev.set(); w.join()\nprint('after set()  :', seen)",
+   ""
+  ]
+ ],
+ "A pool of threads": [
+  [
+   "import os, time, threading\nfrom concurrent.futures import ThreadPoolExecutor, as_completed\ndef f(n):\n    time.sleep(0.1 * (3 - n))\n    return n\nwith ThreadPoolExecutor(3) as ex:\n    print('map         :', list(ex.map(f, [0, 1, 2])))\n    fs = [ex.submit(f, n) for n in [0, 1, 2]]\n    done = [fu.result() for fu in as_completed(fs)]\n    print('as_completed:', done)\ndef name(i):\n    time.sleep(0.05)\n    return threading.current_thread().name\nwith ThreadPoolExecutor(2, thread_name_prefix='dl') as ex:\n    print('names:', sorted(set(ex.map(name, range(4)))))\nwith ThreadPoolExecutor() as ex:\n    used = set(ex.map(name, range(40)))\nprint('used by default:', len(used), '| CPUs:', os.cpu_count())",
+   ""
+  ]
+ ],
+ "Futures: results, errors, cancelling": [
+  [
+   "import time, concurrent.futures as cf\ndef bad():\n    raise ValueError('boom')\nwith cf.ThreadPoolExecutor(1) as ex:\n    fu = ex.submit(bad); time.sleep(0.1)\n    print('exception():', repr(fu.exception()))\n    try:\n        fu.result()\n    except ValueError as e:\n        print('result() raises:', e)\nex = cf.ThreadPoolExecutor(1)\nfs = [ex.submit(time.sleep, 0.2) for _ in range(5)]\ntime.sleep(0.05)\nex.shutdown(wait=True, cancel_futures=True)\ngone = sum(f.cancelled() for f in fs)\nprint('cancelled', gone, 'of 5 | ran', 5 - gone)",
+   ""
+  ]
+ ],
+ "The GIL, on and off": [
+  [
+   "import sys, sysconfig\nask = 'import sys; print(sys._is_gil_enabled())'\nflag = sysconfig.get_config_var('Py_GIL_DISABLED')\nprint('GIL on?  Py_GIL_DISABLED')\nprint('standard      :', sys._is_gil_enabled(), flag)\nprint('free-threaded :', py(ask, exe=FT))\nprint('PYTHON_GIL=1  :', py(ask, exe=FT, PYTHON_GIL='1'))",
+   ""
+  ]
+ ],
+ "Processes": [
+  [
+   "import subprocess, sys\nchild = '''import multiprocessing as mp, threading\nif __name__ == '__main__':\n    d = {'n': 0}\n    p = mp.Process(target=d.update, args=({'n': 99},))\n    p.start(); p.join()\n    print('child process:', d)\n    t = threading.Thread(target=d.update, args=({'n': 99},))\n    t.start(); t.join()\n    print('thread:', d)\n    print('start method:', mp.get_start_method())'''\nprint(py(child))\nnap = 'import time; time.sleep(1)'\nk = subprocess.Popen([sys.executable, '-c', nap])\nprint('poll() while the child sleeps:', k.poll())\nprint('wait() returns the return code:', k.wait())",
+   ""
+  ]
+ ],
+ "asyncio, and choosing a tool": [
+  [
+   "import asyncio, time\nasync def pause(how):\n    if how == 'await':\n        await asyncio.sleep(0.2)\n    else:\n        time.sleep(0.2)\nasync def together(how):\n    await asyncio.gather(*[pause(how) for _ in range(5)])\nfor how in ('await', 'block'):\n    t0 = time.time(); asyncio.run(together(how))\n    print(how, 'under 0.6 s:', time.time() - t0 < 0.6)\ndef work():\n    time.sleep(0.2)\nasync def bridge():\n    jobs = [asyncio.to_thread(work) for _ in range(5)]\n    await asyncio.gather(*jobs)\nt0 = time.time(); asyncio.run(bridge())\nprint('to_thread under 0.6 s:', time.time() - t0 < 0.6)",
+   ""
+  ]
+ ]
+}
