@@ -1,0 +1,3 @@
+# Task Build of story Deck11: chapter 11 deck 4.10.0 and manifest 1.9.0
+Changes against deck 4.9.0 (shape-by-shape comparison in diff_Deck11.txt): 54 balloons lose their First, Next or Then lead word (the next word stays as written); the balloons of slide 16 (65 words) and slide 35 (39 words) are rewritten to 28 words each with the same facts. Notes, code, results, slide count and numbering are unchanged. Manifest 1.9.0 is manifest 1.8.0 with its version and deck field.
+Reading with tool 1.1.0 (reading_ch11_after_build_2026-12-02.log): chapter 11 deck items 0 (was 2); the 5 page features remain for story Pages.
