@@ -20,7 +20,7 @@ PARTS = {
         ("create", "target, args and kwargs make a thread; start() and join() run and wait for it")]),
     2: ("Part 2: The multithreaded downloader", "Threads that ask for ranges of comic numbers", [
         ("printed", "The printed listing never calls start(): the function never runs, and join() raises"),
-        ("fixed", "With start() two threads ask for 16 of 18 numbers")]),
+        ("fixed", "With start() two threads ask for 17 of 18 numbers")]),
     3: ("Part 3: Threads that share data", "Races, locks, deadlocks, semaphores, queues and events", [
         ("race", "Two threads read 0 and both write 1 without a lock"), ("lock", "A lock makes the read and the write one step"),
         ("queue", "A queue hands items over and an Event gives a signal")]),
@@ -117,7 +117,7 @@ ANALOGIES = [
     ("C10", "Concept: Semaphore, a counter of threads", "A Semaphore is a counter that lets a fixed number of threads into a block at the same time.", [
         ("threading.Semaphore", "Semaphore(2) lets two pass; the next waits for release()."),
         ("Use it for", "Limiting a shared resource, such as connections."),
-        ("Lock and Semaphore", "A Lock behaves as a Semaphore of 1 that only its holder releases."),
+        ("Lock and Semaphore", "A Lock lets one thread in, as a Semaphore of 1 does."),
         ("Goes wrong when", "Releases and acquires do not match."),
     ]),
     ("C11", "Concept: queue.Queue hands items over", "A queue.Queue hands items from the threads that produce them to the threads that use them, and it does its own locking.", [

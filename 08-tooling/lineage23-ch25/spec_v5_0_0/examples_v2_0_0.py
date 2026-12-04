@@ -54,7 +54,7 @@ EXAMPLES = [
          groups=[(["from threading import Thread", "asked = []", "def download(start, end):", "    asked.extend(range(start, end))",
                    "a = Thread(target=download, args=(1, 9))", "b = Thread(target=download, args=(10, 19))",
                    "a.start(); b.start(); a.join(); b.join()", "print('asked for', len(asked), 'of 18 numbers')"],
-                  "Each thread asks for the numbers of its range, but range(1, 9) stops at 8 and range(10, 19) at 18, so 9 and 19 are never asked for.")]),
+                  "Each thread asks for the numbers of its range, but range(1, 9) stops at 8 and range(10, 19) at 18, so 9 is never asked for.")]),
     # ------------------------------------------------------------ part 3: threads that share data
     dict(id="race", name="A race condition", title="Two threads read 0 and both write 1", part=3, visual="race", layout="left",
          setup=LAB, concepts=["Concurrency Issues"],
