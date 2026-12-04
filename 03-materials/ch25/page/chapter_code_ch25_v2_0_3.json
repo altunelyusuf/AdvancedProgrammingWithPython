@@ -1,0 +1,308 @@
+{
+ "chapter": 25,
+ "version": "2.0.3",
+ "kind": "chapter-code manifest",
+ "deck": "03-materials/ch25/SEN0414_Ch25_Threads_3e_v5_0_3.pptx",
+ "about": "The code examples of the chapter 25 deck, in the order of the code slides (order = slide order). Every example ran under the Python 3.14.6 of the chapter's environment; the free-threaded build of Python 3.14.6 is started as a child program where a slide asks it. Programs that wait print only what does not depend on how long they took. The lines that set up each example are hidden helpers (lab25) and the process example runs with the fork start method. On the page there is no thread and no second process, so the printed result of the recorded run is shown. The expected result is what the run printed under Python 3.14.6. The code is exactly the text of the deck's code boxes with the '>>> ' prompt removed.",
+ "executed_with": {
+  "python": "3.14.6",
+  "library": "the standard library"
+ },
+ "library": {
+  "file": null,
+  "sha256": null,
+  "data_files": [],
+  "wheel_sha256": {},
+  "page_requirements": [
+   "Python 3.14.6, a free-threaded build of Python 3.14.6 for the slide on the lock, and a machine that allows threads and child processes",
+   "on the page (Pyodide) there are no threads and no child processes: every example is shown as recorded, and the chapter-code tab shows the printed result of the recorded run"
+  ]
+ },
+ "prelude": "",
+ "examples": [
+  {
+   "order": 1,
+   "id": "shared",
+   "name": "Threads share memory",
+   "slide": 6,
+   "concepts": [
+    "Multithreading",
+    "threading",
+    "threading.current_thread()"
+   ],
+   "code": "import threading\ndata = [0]\ndef add():\n    data.append(threading.current_thread().name)\nt = threading.Thread(target=add, name='worker')\nt.start(); t.join()\nprint(data)",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "[0, 'worker']\n"
+  },
+  {
+   "order": 2,
+   "id": "gil",
+   "name": "The global interpreter lock",
+   "slide": 8,
+   "concepts": [
+    "The global interpreter lock",
+    "The free-threaded build",
+    "sys._is_gil_enabled()",
+    "PYTHON_GIL=1"
+   ],
+   "code": "import sys, sysconfig\nflag = sysconfig.get_config_var('Py_GIL_DISABLED')\nprint('lock on:', sys._is_gil_enabled())\nprint('free-threaded build:', flag)",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "lock on: True\nfree-threaded build: 0\n"
+  },
+  {
+   "order": 3,
+   "id": "iobound",
+   "name": "Waiting overlaps, computing does not",
+   "slide": 10,
+   "concepts": [
+    "time.sleep()",
+    "Keeping Time, Scheduling Tasks, and Launching Programs"
+   ],
+   "code": "import threading, time\ndef wait():\n    time.sleep(0.2)\nts = [threading.Thread(target=wait) for _ in range(5)]\nt0 = time.time()\nfor t in ts: t.start()\nfor t in ts: t.join()\nprint('five waits under 0.6 s:', time.time() - t0 < 0.6)",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "five waits under 0.6 s: True\n"
+  },
+  {
+   "order": 4,
+   "id": "create",
+   "name": "Creating a thread",
+   "slide": 12,
+   "concepts": [
+    "threading.Thread()",
+    "target=takeANap",
+    "Passing Arguments to the Thread's Target Function",
+    "args=['Cats', 'Dogs', 'Frogs']",
+    "kwargs={'sep': ' & '}"
+   ],
+   "code": "import threading\ndef greet(name, mark='.'):\n    print('Hello, ' + name + mark)\nargs, kw = ['Ada'], {'mark': '!'}\nt = threading.Thread(target=greet, args=args, kwargs=kw)\nt.start()\nt.join()",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "Hello, Ada!\n"
+  },
+  {
+   "order": 5,
+   "id": "startjoin",
+   "name": "start() and join()",
+   "slide": 14,
+   "concepts": [
+    "threadObj.start()",
+    "threadObj.join()",
+    "threadDemo.py"
+   ],
+   "code": "import threading, time\ndef nap():\n    time.sleep(0.2); print('thread done')\nt = threading.Thread(target=nap)\nt.start(); print('main goes on')\nt.join(); print('after join')",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "main goes on\nthread done\nafter join\n"
+  },
+  {
+   "order": 6,
+   "id": "once",
+   "name": "A thread starts once",
+   "slide": 15,
+   "concepts": [],
+   "code": "import threading\ndef f(): pass\nt = threading.Thread(target=f)\nt.start(); t.join()\ntry:\n    t.start()\nexcept RuntimeError as e:\n    print(e)",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "threads can only be started once\n"
+  },
+  {
+   "order": 7,
+   "id": "daemon",
+   "name": "Daemon threads",
+   "slide": 17,
+   "concepts": [
+    "daemon=True"
+   ],
+   "code": "import threading\nfrom time import sleep\nt = threading.Thread(target=sleep, args=[5], daemon=True)\nt.start()\nprint('daemon:', t.daemon, '| alive:', t.is_alive())\nprint('the program ends now, it does not wait 5 s')",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "daemon: True | alive: True\nthe program ends now, it does not wait 5 s\n"
+  },
+  {
+   "order": 8,
+   "id": "printed",
+   "name": "The downloader as printed",
+   "slide": 21,
+   "concepts": [
+    "Project: Multithreaded XKCD Downloader",
+    "Step 1: Modify the Program to Use a Function",
+    "downloadXkcd()",
+    "threadedDownloadXkcd.py"
+   ],
+   "code": "from threading import Thread\ndef download(start, end):\n    print('asking for', start, 'to', end)\nt = Thread(target=download, args=(1, 9))\ntry:\n    t.join()\nexcept RuntimeError as e:\n    print('join failed:', e)",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "join failed: cannot join thread before it is started\n"
+  },
+  {
+   "order": 9,
+   "id": "fixed",
+   "name": "The downloader with start()",
+   "slide": 22,
+   "concepts": [
+    "Step 2: Create and Start Threads",
+    "Step 3: Wait for All Threads to End"
+   ],
+   "code": "from threading import Thread\nasked = []\ndef download(start, end):\n    asked.extend(range(start, end))\na = Thread(target=download, args=(1, 9))\nb = Thread(target=download, args=(10, 19))\na.start(); b.start(); a.join(); b.join()\nprint('asked for', len(asked), 'of 18 numbers')",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "asked for 17 of 18 numbers\n"
+  },
+  {
+   "order": 10,
+   "id": "race",
+   "name": "A race condition",
+   "slide": 26,
+   "concepts": [
+    "Concurrency Issues"
+   ],
+   "code": "import threading, time\nn = [0]\ndef add():\n    v = n[0]; time.sleep(0.05); n[0] = v + 1\na, b = [threading.Thread(target=add) for _ in range(2)]\na.start(); b.start(); a.join(); b.join()\nprint('two additions give', n[0])",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "two additions give 1\n"
+  },
+  {
+   "order": 11,
+   "id": "lock",
+   "name": "A lock",
+   "slide": 28,
+   "concepts": [
+    "threading.Lock",
+    "threading.RLock"
+   ],
+   "code": "import threading, time\nn, lock = [0], threading.Lock()\ndef add():\n    with lock:\n        v = n[0]; time.sleep(0.05); n[0] = v + 1\na, b = [threading.Thread(target=add) for _ in range(2)]\na.start(); b.start(); a.join(); b.join()\nprint('two additions give', n[0])",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "two additions give 2\n"
+  },
+  {
+   "order": 12,
+   "id": "dead",
+   "name": "A deadlock",
+   "slide": 30,
+   "concepts": [],
+   "code": "import threading, time\na, b, done = threading.Lock(), threading.Lock(), []\ndef go(x, y):\n    x.acquire(); time.sleep(0.1); y.acquire(); done.append(1)\nfor p in ((a, b), (b, a)):\n    threading.Thread(target=go, args=p, daemon=True).start()\ntime.sleep(0.5)\nprint('threads that got both locks:', len(done))",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "threads that got both locks: 0\n"
+  },
+  {
+   "order": 13,
+   "id": "sem",
+   "name": "A semaphore",
+   "slide": 33,
+   "concepts": [
+    "threading.Semaphore"
+   ],
+   "code": "import threading\ns = threading.Semaphore(2)\nprint(s.acquire(), s.acquire())\nprint(s.acquire(blocking=False))\ns.release()\nprint(s.acquire(blocking=False))",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "True True\nFalse\nTrue\n"
+  },
+  {
+   "order": 14,
+   "id": "queue",
+   "name": "queue.Queue",
+   "slide": 35,
+   "concepts": [
+    "queue",
+    "queue.Queue"
+   ],
+   "code": "import queue, threading\nq = queue.Queue()\ndef producer():\n    for i in range(3): q.put(i * i)\nthreading.Thread(target=producer).start()\nprint([q.get() for _ in range(3)])",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "[0, 1, 4]\n"
+  },
+  {
+   "order": 15,
+   "id": "event",
+   "name": "An Event",
+   "slide": 37,
+   "concepts": [
+    "threading.Event"
+   ],
+   "code": "import threading\ngo = threading.Event()\ndef worker():\n    go.wait(); print('worker released')\nt = threading.Thread(target=worker); t.start()\nprint('main sets the event'); go.set(); t.join()",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "main sets the event\nworker released\n"
+  },
+  {
+   "order": 16,
+   "id": "pool",
+   "name": "ThreadPoolExecutor",
+   "slide": 41,
+   "concepts": [
+    "concurrent.futures",
+    "concurrent.futures.ThreadPoolExecutor()",
+    "executor.map()",
+    "max_workers"
+   ],
+   "code": "from concurrent.futures import ThreadPoolExecutor\ndef square(n):\n    return n * n\nwith ThreadPoolExecutor(max_workers=3) as pool:\n    print(list(pool.map(square, [1, 2, 3, 4])))",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "[1, 4, 9, 16]\n"
+  },
+  {
+   "order": 17,
+   "id": "future",
+   "name": "A Future: result, done, exception",
+   "slide": 43,
+   "concepts": [
+    "executor.submit()",
+    "future.result()"
+   ],
+   "code": "from concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(1) as pool:\n    f = pool.submit(pow, 2, 10)\n    print(f.result(), f.done())\n    bad = pool.submit(int, 'x')\n    print(type(bad.exception()).__name__)",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "1024 True\nValueError\n"
+  },
+  {
+   "order": 18,
+   "id": "future2",
+   "name": "A Future: callback",
+   "slide": 44,
+   "concepts": [],
+   "code": "from concurrent.futures import ThreadPoolExecutor\ndef show(fu):\n    print('callback got', fu.result())\nwith ThreadPoolExecutor(1) as pool:\n    pool.submit(pow, 2, 5).add_done_callback(show)\nprint('pool closed')",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "callback got 32\npool closed\n"
+  },
+  {
+   "order": 19,
+   "id": "future3",
+   "name": "A Future: cancel",
+   "slide": 45,
+   "concepts": [],
+   "code": "import time\nfrom concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(1) as pool:\n    pool.submit(time.sleep, 0.3)\n    waiting = pool.submit(print, 'never printed')\n    print('cancelled:', waiting.cancel())",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "cancelled: True\n"
+  },
+  {
+   "order": 20,
+   "id": "asc",
+   "name": "as_completed",
+   "slide": 47,
+   "concepts": [],
+   "code": "import time\nfrom concurrent import futures\ndef nap(s):\n    time.sleep(s); return s\nwith futures.ThreadPoolExecutor(3) as pool:\n    jobs = [pool.submit(nap, s) for s in (0.3, 0.1, 0.2)]\n    print([f.result() for f in futures.as_completed(jobs)])",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "[0.1, 0.2, 0.3]\n"
+  },
+  {
+   "order": 21,
+   "id": "proc",
+   "name": "A process",
+   "slide": 51,
+   "concepts": [
+    "multiprocessing",
+    "subprocess",
+    "subprocess.Popen()",
+    "ProcessPoolExecutor",
+    "Launching Other Programs from Python"
+   ],
+   "code": "import multiprocessing as mp\ndata = {'n': 0}\ndef change():\n    data['n'] = 99\nif __name__ == '__main__':\n    p = mp.Process(target=change)\n    p.start(); p.join()\n    print('after the process:', data)",
+   "setup": "from lab25_v1_0_0 import *\nbegin()\nimport multiprocessing as _m\n_m.set_start_method('fork', force=True)",
+   "expected": "after the process: {'n': 0}\n"
+  },
+  {
+   "order": 22,
+   "id": "async",
+   "name": "asyncio",
+   "slide": 54,
+   "concepts": [
+    "asyncio",
+    "asyncio.gather()",
+    "asyncio.to_thread()",
+    "InterpreterPoolExecutor",
+    "concurrent.interpreters"
+   ],
+   "code": "import asyncio\nasync def pause(i):\n    await asyncio.sleep(0.2)\n    return i\nasync def main():\n    print(await asyncio.gather(pause(1), pause(2), pause(3)))\nasyncio.run(main())",
+   "setup": "from lab25_v1_0_0 import *\nbegin()",
+   "expected": "[1, 2, 3]\n"
+  }
+ ]
+}

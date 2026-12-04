@@ -23,7 +23,7 @@ def E(k):
 
 STORY_NOTES = dict(__import__("notes_v4_0_0").STORY_NOTES)
 STORY_NOTES["dijkstra"] = STORY_NOTES["dijkstra"].replace("lets two of six threads into a block", "lets two acquires pass and makes the third wait")
-_fix = [("slides 15 and 16", "slides %d and %d" % (E("printed"), E("fixed"))), ("See slide 13 for", "See slide %d for" % C("A2")),
+_fix = [("The downloader of slides 15 and 16 is the book's project against a local stand-in; xkcd.com is never contacted", "The downloader examples on slides %d and %d are a short form of the book's project; the real xkcd.com is never contacted" % (E("printed"), E("fixed"))), ("See slide 13 for", "See slide %d for" % C("A2")),
         ("slide 20 is a small race", "slide %d is a small race" % E("race")), ("and slide 21 shows the lock", "and slide %d shows the lock" % E("lock")),
         ("Slide 24 uses a Semaphore of 2 for six threads; see also slide 18.", "Slide %d runs a Semaphore of 2; the concept is on slide %d." % (E("sem"), C("C10"))),
         ("slide 38 records one", "slide %d records one" % S("compare", "record")), ("See slide 20 for a race", "See slide %d for a race" % E("race")),

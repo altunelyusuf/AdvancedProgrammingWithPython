@@ -1,0 +1,420 @@
+{
+ "_version": "5.0.3",
+ "_deck": "5.0.3",
+ "_python": "3.14.6",
+ "slides": [
+  {
+   "n": 1,
+   "title": "Chapter 25: Threads",
+   "say": "This chapter is about threads: how a program starts work that runs beside the main program, how it waits for that work, and what goes wrong when threads share values. It takes the multithreading section of chapter 17 of the 2nd edition of the book, which the 3rd edition dropped, and runs it with Python 3.14.6. Every sub-subject has a concept slide that explains it in plain sentences, followed by a short program of at most eight lines that you can run on the chapter page. The downloader examples contact no real site, and the timings of slide 55 were recorded once on a machine with 2 CPUs.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 2,
+   "title": "Today's route through five parts",
+   "say": "The chapter has five parts. Part 1 explains what a thread is, why the global interpreter lock matters, and how to create, start, join and end a thread. Part 2 runs the book's downloader as printed and with start() added. Part 3 shows races and the tools against them: locks, deadlocks, semaphores, queues and events. Part 4 uses pools of threads and their Future objects. Part 5 explains processes and asyncio, and slides 55 and 56 hold the recorded timings and five interpreters. See slide 3 for the two questions that the parts answer.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 3,
+   "title": "Two questions this chapter answers",
+   "say": "Two questions frame the chapter. The first asks what a program needs to start, wait for and end threads, and where the book's downloader goes wrong; parts 1 and 2 answer it, and the summary on slide 58 repeats it. The second asks when threads lose updates or wait for ever and which tool fits which work; parts 3 to 5 answer it, and the table on slide 55 and the questions on slide 57 close it. Also see slide 2 for the route through the parts.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 4,
+   "title": "Part 1: Starting, waiting and ending threads",
+   "say": "Part 1 explains the thread itself. The concept slides say that threads share the memory of their program, that the global interpreter lock lets one thread run Python code at a time, and that threads therefore help with waiting and not with computing. They then explain how a thread is created with target, args and kwargs, how start() and join() run and wait for it, and what a daemon thread is. Each concept slide is followed by a short example; the first concept is on slide 5.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 5,
+   "title": "Concept: Threads and shared memory",
+   "say": "A thread is a path of execution inside a program. A program always has a main thread, and with the threading module it can start more threads, which is called multithreading. All the threads of one program share its memory: they read and change the same variables and objects, so one thread can hand a value to another without copying it. That is fast and convenient, and it is also what goes wrong in part 3, because two threads can change the same value at the same time. threading.current_thread() returns the thread that runs the line, and the first thread is called MainThread. The next slide runs two threads on one list; it and the following examples already call Thread(), start() and join(), which the concepts creating a thread and start() and join() explain afterwards.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 6,
+   "title": "A second thread changes the list of the first",
+   "say": "The program makes a list with one item, then starts a thread whose target appends the name of the thread that runs it. After join() the main thread prints the list, and it holds both items: 0 and the name worker. The worker changed the list that the main thread made, with no copy in between, because the threads share memory. This is what makes threads easy to use and what makes the races of part 3 possible. See slide 5 for the concept.",
+   "concept": "StartAThread",
+   "visual": ""
+  },
+  {
+   "n": 7,
+   "title": "Concept: The global interpreter lock",
+   "say": "The global interpreter lock, written GIL, is a lock inside CPython, the standard Python. A thread must hold it to run Python code, so in the standard build only one thread runs Python code at any moment, even with many processor cores. A waiting thread, for example in time.sleep() or a network read, releases it, which is why threads still help with waiting. The lock does not make n += 1 safe: threads may switch between the read and the write of a shared value, so a race is possible on every build. The free-threaded build runs without the lock; it was experimental in 3.13 and is supported from 3.14, and sys._is_gil_enabled() tells which case you are in. Slide 55 shows the recorded effect. The example of this concept is on slide 8.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 8,
+   "title": "The standard build has the lock",
+   "say": "The program asks the interpreter two questions. sys._is_gil_enabled() printed True, so the global interpreter lock is on, and Py_GIL_DISABLED printed 0, so this is the standard build and not the free-threaded one. On the free-threaded build the same program prints False and 1; the table on slide 56 shows what the probe printed under five interpreters. Remember that the lock decides whether threads can speed up computing.",
+   "concept": "GilStatus",
+   "visual": ""
+  },
+  {
+   "n": 9,
+   "title": "Concept: I/O-bound and CPU-bound work",
+   "say": "Work is I/O-bound when the program mostly waits for something outside Python: a network answer, a disk or a timer. While one thread waits it releases the lock, so other threads can run and the waits overlap; five waits of 0.2 seconds on five threads end after about 0.2 seconds. Work is CPU-bound when the program mostly computes in Python. With the lock only one thread computes at a time, so more threads give no speed-up and the time to switch between them makes the program a little slower. Use threads for I/O-bound work, and processes or the free-threaded build for CPU-bound work. What goes wrong is the use of threads for CPU-bound work, which gives no speed-up. The example of this concept is on slide 10.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 10,
+   "title": "Five waits of 0.2 s end together",
+   "say": "Five threads each wait 0.2 seconds. The program starts them all, joins them all and prints whether the whole run took less than 0.6 seconds, and it printed True. The waits overlapped, so they took about 0.2 seconds and not the 1 second of five waits one after another. The program prints a comparison and not a duration, because a duration changes from run to run. The recorded measurement of computing with threads is on slide 55; compare it with this one.",
+   "concept": "WaitingThreadsOverlap",
+   "visual": ""
+  },
+  {
+   "n": 11,
+   "title": "Concept: Creating a thread",
+   "say": "threading.Thread() makes a thread object but does not run anything. Its argument target is the function that the thread will run; it is written without brackets, because brackets would call the function at once in the main thread and pass its result, which is None, as the target. A common mistake is target=f(): the brackets call f at once. The arguments of the target come from args, a list or tuple of positional arguments, and kwargs, a dictionary of keyword arguments; the book's example prints Cats, Dogs and Frogs with sep set in kwargs. A thread can also be given a name. The thread starts only when start() is called, which is the next concept. The example of this concept is on slide 12.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 12,
+   "title": "target is the function; args and kwargs are its arguments",
+   "say": "The function greet() takes a name and a keyword mark. Thread() is given the function as target without brackets, the list args with the name Ada, and the dictionary kwargs with mark set to an exclamation mark. start() runs it and join() waits, and the thread printed Hello, Ada!. The list became the positional arguments and the dictionary the keyword arguments. If target=greet('Ada') had been written, greet would have run at once in the main thread. See slide 11.",
+   "concept": "ArgsAndKwargs",
+   "visual": ""
+  },
+  {
+   "n": 13,
+   "title": "Concept: start() and join()",
+   "say": "start() runs the target on a new thread and returns at once, so the main thread goes on with its next line while the new thread works. join() makes the calling thread wait until the other thread has ended; join(0.1) waits at most 0.1 seconds and then returns, and is_alive() tells whether the thread still runs. A Thread object can be started once: a second start() raises RuntimeError. join() on a thread that was never started also raises RuntimeError, and that is the fault of the book's printed downloader. The book's first program, threadDemo.py, starts a function that sleeps and prints and joins it. The example of this concept is on slide 14.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 14,
+   "title": "start() begins the thread; join() waits for its end",
+   "say": "The target sleeps for 0.2 seconds and then prints thread done. After start() the main thread printed main goes on at once, so that line comes before the thread's line although start() was called before it. join() made the main thread wait, and after the thread had printed, the main thread printed after join. The order of the three lines is the result to remember: start() does not wait, join() does. See slide 13.",
+   "concept": "JoinWaits",
+   "visual": ""
+  },
+  {
+   "n": 15,
+   "title": "A second start() raises an error",
+   "say": "The thread runs the function f and is joined. The second start() raised RuntimeError with the text threads can only be started once. A Thread object runs its target once, and a new run needs a new Thread object. This is also why a thread that has ended cannot be restarted; a pool, which comes in part 4, reuses its worker threads for many tasks instead.",
+   "concept": "StartOnce",
+   "visual": ""
+  },
+  {
+   "n": 16,
+   "title": "Concept: Daemon threads in the background",
+   "say": "A daemon thread is a background thread. The program ends when all its normal threads have ended, and it does not wait for daemon threads: they are stopped at that moment, wherever they are. daemon=True is given to Thread() or set before start(); setting it afterwards raises RuntimeError. Use a daemon for background work that may be dropped, such as a clock or a log writer. A daemon can go wrong when it holds a file that is not closed or a lock that is not released, because it is stopped without cleaning up; work that must finish needs a normal thread and a join(). The example of this concept is on slide 17.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 17,
+   "title": "A daemon thread does not keep the program alive",
+   "say": "The thread sleeps for 5 seconds and is marked daemon=True. The program printed that the flag is True and that the thread is alive, and then its last line; the program ended at once and did not wait 5 seconds, because a daemon thread does not keep the program alive. Remove daemon=True and the program would wait for the sleep to end. See slide 16.",
+   "concept": "DaemonDiesWithProgram",
+   "visual": ""
+  },
+  {
+   "n": 18,
+   "title": "Part 2: The multithreaded downloader",
+   "say": "Part 2 is the book's project, a downloader that gets comics with one thread for each range of ten numbers. The first example runs the shape of the listing as printed, which never starts its thread. The second adds start() and counts which comic numbers were asked for. The examples ask no real site. Compare slide 14, where one thread was started, with slide 22, where two were. Slide 19 lists the concepts of the project.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 19,
+   "title": "The multithreaded XKCD downloader project",
+   "say": "The book's project downloads comics with threads. Step 1 turns the download loop into a function, downloadXkcd(), that takes a start and an end number. Step 2 makes one thread for each range and starts it. Step 3 calls join() for every thread, so that the program ends only after all are done. The file threadedDownloadXkcd.py is the finished project. Slide 21 runs the listing as printed and slide 22 runs it with start() added; see slide 20 for the story of xkcd.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 20,
+   "title": "Story: Randall Munroe began xkcd in September 2005",
+   "say": "Randall Munroe, born on 17 October 1984, is an American cartoonist, author and engineer. xkcd began in September 2005, when he scanned his doodles and put them on his personal website, and in January 2006 the comic moved to a site of its own. The picture shows him in Berlin in 2016. The downloader examples on slides 21 and 22 are a short form of the book's project; the real xkcd.com is never contacted. See slide 19 for the concepts of the project.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 21,
+   "title": "The listing never starts the threads",
+   "say": "This is the shape of the book's project as printed: a function download(start, end) and a Thread made from it, but start() is never called. So download() printed nothing, and join() raised RuntimeError with the text cannot join thread before it is started. The error is in the book's listing and not in this deck. The next slide adds start(). See slide 19 for the project.",
+   "concept": "TheXkcdDownloader",
+   "visual": ""
+  },
+  {
+   "n": 22,
+   "title": "With start() it skips every tenth comic",
+   "say": "With start() both threads ran, and the program asked for 16 of the 18 comic numbers. download() uses range(start, end), which stops one before end, so 9 and 19 are never asked for; in the book the same off-by-one skips every tenth number. Starting the threads is only half of the repair; the range of each thread also needs checking. See slide 19 for the project and the story of xkcd.",
+   "concept": "TheXkcdDownloader",
+   "visual": ""
+  },
+  {
+   "n": 23,
+   "title": "Part 3: Threads that share data",
+   "say": "Part 3 is about threads that share values. The concept slides explain the race condition, the lock, the deadlock, the semaphore, the queue and the event, and each is followed by a short example. The race example shows two threads that both read 0 and both write 1, and the lock example shows the same code with a lock. The deadlock example shows two locks taken in opposite orders. Slide 24 lists the first concept; see slide 55 for the recorded race.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 24,
+   "title": "Concept: Race conditions and lost updates",
+   "say": "A race condition is a result that depends on which thread runs first. The usual form is the lost update. A thread reads a shared value, computes the new value and writes it back; if a second thread reads the value before the first has written, both write the same new value and one update disappears. The book calls this section Concurrency Issues. The fault is hard to find, because it needs a rare timing: tests can pass many times and the program fails later. The next example makes the timing certain by waiting between the read and the write. The example of this concept is on slide 26.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 25,
+   "title": "Story: The Therac-25 overdosed patients in 1985 to 1987",
+   "say": "The Therac-25 was a computer-controlled radiation therapy machine produced by Atomic Energy of Canada Limited in 1982. It was involved in at least six overdoses of radiation between 1985 and 1987, and Wikipedia names concurrent programming errors, also known as race conditions, among the causes. The picture is a newspaper photograph of the machine. The lost update of slide 26 is a small race of the same kind, and slide 28 shows the lock that prevents it.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 26,
+   "title": "Two threads read 0 and both write 1",
+   "say": "Each thread reads the counter, waits 0.05 seconds and writes the value plus one. Both threads read 0 before either wrote, so each wrote 1, and the program printed that two additions give 1. One addition was lost. The wait between the read and the write makes the timing certain here; in a real program the same loss happens rarely and without a pause, which is why it is hard to find. See slide 24.",
+   "concept": "LostUpdates",
+   "visual": ""
+  },
+  {
+   "n": 27,
+   "title": "Concept: Lock, one thread at a time",
+   "say": "A Lock is held by one thread at a time. acquire() takes it, and a thread that asks while another holds it waits; release() gives it back. Put the read and the write of a shared value between acquire() and release() and they become one step that no other thread can cut in two. The with statement does this safely: it releases the lock at the end of the block, also when an error occurs. What goes wrong is a lock that is never released, or a plain Lock that its own holder takes a second time: all wait for ever. An RLock may be taken again by its holder, which helps when a locked function calls another locked function. The example of this concept is on slide 28.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 28,
+   "title": "A lock makes the read and the write one step",
+   "say": "The same two threads now take a lock around the read, the wait and the write. The with statement lets one thread at a time run the three steps, so the second thread reads 1 and writes 2, and the program printed that two additions give 2. The lock turned the three steps into one step that no other thread can interrupt. A lock costs time, so keep the locked block short. See slide 27.",
+   "concept": "LockFixesCounter",
+   "visual": ""
+  },
+  {
+   "n": 29,
+   "title": "Concept: Deadlock, threads that wait for ever",
+   "say": "A deadlock is a state in which threads wait for each other for ever. The usual form uses two locks: thread 1 holds lock A and asks for lock B, while thread 2 holds lock B and asks for lock A. Neither can go on, and neither releases what it holds. The program stops printing and uses no processor, but it does not end and it raises no error. Prevent it by taking the locks in the same order in every thread, by holding as few locks as possible, or by giving acquire() a timeout so that a thread can give up and report. The example of this concept is on slide 30.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 30,
+   "title": "Two locks in opposite orders wait for each other",
+   "say": "Each thread takes one lock and, after 0.1 seconds, asks for the other. Thread 1 holds a and wants b; thread 2 holds b and wants a. After 0.5 seconds the program printed that 0 threads got both locks: neither thread went on, and neither ever will. The threads are daemons only so that the program can end; without that flag it would never end. The cure is a fixed order of locks. See slide 29.",
+   "concept": "DeadlockWithTwoLocks",
+   "visual": ""
+  },
+  {
+   "n": 31,
+   "title": "Story: Dijkstra invented the semaphore for the THE system",
+   "say": "Edsger W. Dijkstra, a Dutch computer scientist, invented the semaphore in 1962 or 1963, when he and his team were developing an operating system for the Electrologica X8, which became known as the THE multiprogramming system. A semaphore is a counter that lets a fixed number of flows in at once. The picture shows him. Slide 33 runs a Semaphore of 2; the concept is on slide 32.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 32,
+   "title": "Concept: Semaphore, a counter of threads",
+   "say": "A Semaphore is a counter that lets a fixed number of threads into a block at the same time. Semaphore(2) starts at 2; every acquire() lowers it by 1, and when it is 0 the next acquire() waits until another thread calls release(), which raises it by 1. Use it to limit a shared resource, for example three connections to one server. A Lock behaves as a Semaphore of 1 that only its holder may release. What goes wrong is a release() missing or too many, so the counter no longer matches the threads inside. Edsger Dijkstra invented the semaphore in the 1960s; the story is on slide 31.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 33,
+   "title": "A Semaphore of 2 lets two acquirers in",
+   "say": "A Semaphore of 2 is a counter that starts at 2. The first two acquire() calls passed and printed True. The third, with blocking=False, found the counter at 0 and returned False at once instead of waiting. After release() the counter was 1, and the next acquire() printed True. With blocking left on, the third acquire would have waited until another thread released. See slide 32.",
+   "concept": "SemaphoreLimits",
+   "visual": ""
+  },
+  {
+   "n": 34,
+   "title": "Concept: queue.Queue hands items over",
+   "say": "A queue.Queue hands items from the threads that produce them to the threads that use them. put() adds an item at the end and get() takes one from the front, so items come out in the order they went in, and get() waits when the queue is empty. The queue does its own locking, so threads share items and not variables. Use it for producers and consumers, such as threads that download pages and a thread that saves them. What goes wrong is a consumer that calls get() when no producer will put another item: it waits for ever. A marker item at the end, or task_done() with join(), tells that the work is finished. The example of this concept is on slide 35.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 35,
+   "title": "A queue hands items from one thread to another",
+   "say": "A producer thread puts 0, 1 and 4 into the queue, and the main thread takes three items out. The program printed the list 0, 1, 4, the items in the order in which they were put in. get() waits when the queue is empty, so the main thread needs no other signal that an item has arrived. The queue did all the locking. See slide 34.",
+   "concept": "QueueHandsOver",
+   "visual": ""
+  },
+  {
+   "n": 36,
+   "title": "Concept: Event, a signal between threads",
+   "say": "An Event is a flag that threads wait on. wait() blocks until another thread calls set(); is_set() tells the state and clear() lowers the flag again. Use it as a start signal for many threads or as a request to stop. An Event gives a signal and protects no data: the Lock of slide 27 protects a value, and the Event of this slide only says that something has happened. wait() can be given a timeout and returns whether the flag was set.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 37,
+   "title": "An Event holds a thread until another sets it",
+   "say": "The worker thread calls go.wait() and blocks. The main thread printed that it sets the event, called go.set(), and the worker was released and printed worker released. The order of the two lines is fixed by the event: the worker cannot run on before the set. Compare the lock of slide 28, which protects a value and gives no signal. See slide 36.",
+   "concept": "EventSignals",
+   "visual": ""
+  },
+  {
+   "n": 38,
+   "title": "Part 4: Pools of threads",
+   "say": "Part 4 hands the starting and reuse of threads to a pool. The concept slides explain the ThreadPoolExecutor, the Future and as_completed(), and the examples show map(), which keeps the order of the inputs, a Future with its result and its error, a callback, a cancelled task, and as_completed(), which gives results as they finish. Slide 39 lists the first concept; compare slide 14, where one thread was started by hand.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 39,
+   "title": "Concept: ThreadPoolExecutor, a pool of threads",
+   "say": "A ThreadPoolExecutor starts a fixed number of worker threads and reuses them for many tasks, so the program does not start one thread for every task. It lives in the module concurrent.futures. max_workers is the number of threads; the default is the number of processors plus 4, at most 32. The with statement shuts the pool down when the block ends and waits for the tasks. map() calls a function on every input and returns the results in the order of the inputs. Use a pool when there are many small tasks, because starting and joining a thread by hand for each one is slow and long. The example of this concept is on slide 41.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 40,
+   "title": "Story: A race condition stalled the alarms in 2003",
+   "say": "The blackout of 14 August 2003 affected 55 million people in the northeastern United States and Ontario. A software bug known as a race condition in General Electric Energy's XA/21 energy management system stalled the alarm system of FirstEnergy's control room for over an hour. The picture is a map of the area. A race that needs a rare timing hides in tests; slide 55 records one that appeared in three of three runs only on the free-threaded build. See slide 26 for a race that always shows.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 41,
+   "title": "map() runs a function on every input in a pool",
+   "say": "The pool has three worker threads for four inputs. map() called square() on each input and the program printed 1, 4, 9 and 16, in the order of the inputs. The with statement shut the pool down at the end of the block. Compare slide 14, where one thread was started and joined by hand for each task. See slide 39.",
+   "concept": "MapKeepsOrder",
+   "visual": ""
+  },
+  {
+   "n": 42,
+   "title": "Concept: Future, a result not ready yet",
+   "say": "A Future stands for a result that is not ready yet. submit() starts one call on the pool and returns its Future at once. result() waits for the call and returns its value, and if the call raised an error, result() raises it in the thread that asks. exception() returns the error without raising it, and done() tells whether the call has ended. cancel() stops a call that has not started; a running call cannot be cancelled. add_done_callback() registers a function that gets the Future when the call is done; it runs on the worker thread, and an error inside it is only logged. The example of this concept is on slide 43.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 43,
+   "title": "submit() returns a Future at once",
+   "say": "submit() calls pow(2, 10) on the pool and returns a Future at once. result() waited for the value and printed 1024, and done() printed True. A second call, int('x'), raised an error inside the pool; the error was kept in its Future, and exception() returned it, which is a ValueError. result() on that Future would raise the same error in the main thread. See slide 42.",
+   "concept": "FutureStates",
+   "visual": ""
+  },
+  {
+   "n": 44,
+   "title": "A callback receives the finished Future",
+   "say": "pow(2, 5) is submitted and show() is registered with add_done_callback(). When the call was done, the pool called show() with the finished Future, and the program printed callback got 32. The callback ran before the with statement ended, so pool closed came last. A callback is a way to handle a result without a thread that waits for it. See slide 42.",
+   "concept": "FutureStates",
+   "visual": ""
+  },
+  {
+   "n": 45,
+   "title": "A task that has not started can be cancelled",
+   "say": "The pool has one worker, and it is busy sleeping for 0.3 seconds. The second task, print('never printed'), therefore waits in the queue of the pool. cancel() removed it before it started and returned True, so the program printed cancelled: True and never printed the other text. A task that is already running cannot be cancelled; cancel() would return False. See slide 42.",
+   "concept": "CancelPending",
+   "visual": ""
+  },
+  {
+   "n": 46,
+   "title": "Concept: as_completed, results as they finish",
+   "say": "map() gives the results in the order of the inputs, so one slow first call holds up all the results behind it. as_completed() takes a list of Futures and gives each one as soon as it is done, in the order of finishing. Use it to show results early, to save each answer as it arrives, or to stop at the first answer. Each Future that as_completed() gives is already done, so result() does not wait. If the order of the inputs matters, keep the Future of each input in a dictionary and read the dictionary. The example of this concept is on slide 47.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 47,
+   "title": "as_completed() gives each result when it is ready",
+   "say": "Three jobs sleep for 0.3, 0.1 and 0.2 seconds and are submitted in that order. as_completed() gave the Futures in the order of finishing, so the program printed 0.1, 0.2 and 0.3. map() would have given 0.3 first, because it keeps the order of the inputs and waits for the first. Use as_completed() when each result can be used as soon as it exists. See slide 46.",
+   "concept": "PoolBasics",
+   "visual": ""
+  },
+  {
+   "n": 48,
+   "title": "Part 5: Processes, asyncio and choosing a tool",
+   "say": "Part 5 asks which tool fits which work. The concept slides explain processes, which have their own memory and their own lock, and asyncio, which overlaps waiting on one thread. The examples show that a process changes only its own copy of a variable and that three coroutines wait together. Slides 55 and 56 hold what the research recorded. See slide 7 for the lock that a thread needs to run Python code.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 49,
+   "title": "Concept: Processes with their own memory",
+   "say": "A process is a program of its own with its own memory. Each process has its own interpreter and its own lock, so processes use several processor cores for Python code. Because the memory is separate, a variable that a process changes is changed only in its own copy, and arguments and results are copied by pickling. The multiprocessing module runs a function in another process, ProcessPoolExecutor is a pool of such processes, and subprocess starts other programs: Popen() returns at once, poll() asks and wait() waits. Starting a process is slower than starting a thread. What goes wrong is the expectation that a changed variable reaches the parent. The example of this concept is on slide 51.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 50,
+   "title": "Story: Dual-core desktop processors came in May 2005",
+   "say": "The Athlon 64 X2 was the first native dual-core desktop processor that AMD designed. Its first models were released in May 2005, the same month as the Pentium D, the first dual-core processor of Intel. The picture shows an X2 with its heat spreader removed. Two cores can run two threads at the same moment, but in the standard build of Python the lock lets only one run Python code; see slide 8 and the recorded speed on slide 55.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 51,
+   "title": "A process changes only its own copy of the variables",
+   "say": "The program starts a second process whose target sets data['n'] to 99 and waits for it. After join() the dictionary of this program printed {'n': 0}: the process changed its own copy. A thread would have changed the same dictionary. The start method decides how a process begins: fork copies the running program, spawn starts a fresh interpreter, and forkserver asks a helper to fork. The default is fork on Linux up to 3.13, forkserver on Linux from 3.14, and spawn on Windows and macOS. With spawn and forkserver the file is imported again in the child, which is why the start is inside if __name__ == '__main__'. This deck ran it with fork. See slide 49 for the concept.",
+   "concept": "ProcessesDoNotShareVariables",
+   "visual": ""
+  },
+  {
+   "n": 52,
+   "title": "Sub-interpreters: a pool new in Python 3.14",
+   "say": "A sub-interpreter is an interpreter inside the same process, with its own variables and its own lock. Python 3.14 adds the module concurrent.interpreters and the pool InterpreterPoolExecutor, whose workers are sub-interpreters. They give several threads that run Python code at once without starting separate processes, and like processes they do not share ordinary variables. The table on slide 56 shows which interpreters of the probe have the pool.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 53,
+   "title": "Concept: asyncio, tasks on one thread",
+   "say": "asyncio runs many tasks on one thread. A function defined with async def is a coroutine function; calling it gives a coroutine object, and gather() or create_task() wraps it in a Task that the event loop runs. At each await the task gives way, so the loop can run another task while the first waits. Code between two awaits cannot be cut in two, but a value read before an await and written after it can be changed by another task. gather() returns the results in the order given, and asyncio.run() starts the loop. A blocking call such as time.sleep() stalls the whole loop; asyncio.to_thread() runs it on a worker thread. The example of this concept is on slide 54.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 54,
+   "title": "asyncio overlaps waiting on one thread",
+   "say": "Three coroutines each wait 0.2 seconds with await asyncio.sleep(). gather() ran them together on one thread and returned their results in the order given, so the program printed 1, 2 and 3, after about 0.2 seconds and not 0.6. Each await let the loop switch to another task. A blocking call such as time.sleep() inside a coroutine would have stalled all three. See slide 53.",
+   "concept": "GatherOverlapsWaits",
+   "visual": ""
+  },
+  {
+   "n": 55,
+   "title": "Recorded: the race and the speed on five builds",
+   "say": "The chart is the recorded time of four threads divided by the time of four tasks one after another, on 2 CPUs; below 1 means faster. Only the free-threaded 3.14.6 was clearly faster, at 0.40; 3.11.15 was at 0.94, and the other builds were slower, at 1.13 to 1.19. The table counts the updates lost of 4,000,000 in three runs of four threads that add 1 a million times without a lock: losses were seen only on the free-threaded build, between 2.5 and 2.9 million; the race exists on every build, and the lock only made it rarer to observe. These were measured once on 2026-10-14. See slides 26 and 8.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 56,
+   "title": "Five interpreters, one probe",
+   "say": "The same probe ran under five interpreters in this deck's own run. Python 3.11 and 3.12 have no call that tells about the lock, so the cell says no such call. From 3.13 the call exists, and the free-threaded 3.14.6 printed False for the lock and 1 for Py_GIL_DISABLED. The default start method of processes is forkserver from 3.14, and InterpreterPoolExecutor exists only in 3.14. See slides 8 and 52 for what these names mean.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 57,
+   "title": "Practice Questions",
+   "say": "These are the practice questions, and each points to the slides where the idea was shown. The first is about join() without start() and the order of the lines, slides 14 to 15 and 21. The second is about the lost update, the lock and the RLock, slides 26 and 28. The third is about the Semaphore and the queue, slides 33 and 35. The fourth is about map(), as_completed() and result(), slides 41 to 47. The fifth is about the recorded race, the blocking call and the choice of a tool, slides 55, 54 and 56.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 58,
+   "title": "Summary",
+   "say": "Four claims carry the chapter. A thread runs only after start(), and join() waits for it; the printed downloader never starts its threads. Threads share memory, so a shared counter needs a lock, and a semaphore, an event and a queue order the threads. A pool starts and reuses threads and returns results and errors in Future objects. Threads overlap waiting, only the free-threaded build sped up work on the processor, and processes and asyncio fit other work. See slide 3 for the two questions.",
+   "concept": "",
+   "visual": ""
+  },
+  {
+   "n": 59,
+   "title": "Resources: where to go next",
+   "say": "These thirteen links are where to go next. They include the chapter of the book in its 2nd edition and the 3rd edition's page, the documentation of threading, concurrent.futures and asyncio, the Python guide to free threading and PEP 703, and the pages behind the five stories. See slide 3 for the questions that the chapter answers. On 2026-11-27 all thirteen pages answered; the page of the book's 2nd edition answered at the second ask, after a request limit at the first.",
+   "concept": "",
+   "visual": ""
+  }
+ ]
+}

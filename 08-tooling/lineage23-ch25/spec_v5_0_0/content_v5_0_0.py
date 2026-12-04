@@ -10,6 +10,7 @@ STORIES["dijkstra"] = dict(OLD.STORIES["dijkstra"], prose=[
     "Edsger W. Dijkstra, a Dutch computer scientist, invented the semaphore in 1962 or 1963.",
     "He and his team were then developing an operating system for the Electrologica X8, which became known as the THE multiprogramming system.",
     "The picture shows him. The Semaphore of the example is the same counter: two acquires pass, and the third waits for a release."])
+STORIES["munroe"] = dict(OLD.STORIES["munroe"], prose=[x.replace("The downloader of this part works like the book's project, but a local stand-in answers and xkcd.com is never contacted.", "The downloader examples of this part are a short form of the book's project; the real xkcd.com is never contacted.") for x in OLD.STORIES["munroe"]["prose"]])
 COMPARES = OLD.COMPARES
 RESOURCES, RESOURCES_SUB, RESOURCES_TAKEAWAY, RESOURCES_ROWS = OLD.RESOURCES, OLD.RESOURCES_SUB, OLD.RESOURCES_TAKEAWAY, OLD.RESOURCES_ROWS
 
