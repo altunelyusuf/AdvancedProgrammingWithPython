@@ -1,0 +1,40 @@
+INDEPENDENT REVIEW, SEN0414 Ch25 deck v5.0.1 (59 slides), 2026-12-04
+Method: python-pptx read of all slides, tables and notes; all 22 code boxes extracted and run (sandbox has Python 3.13.18, not 3.14.6; free-threaded results not reproduced). Slides not rendered visually.
+Result of runs: 20 of 22 print exactly what slides and manifest claim. Slides 21 and 22 fail with NameError as printed (downloadXkcd, requested() are hidden helpers).
+
+1. ACADEMICIAN
+- Slide 53 note: "A task is a coroutine, a function defined with async def" is wrong. async def defines a coroutine function; calling it gives a coroutine object; a Task wraps a coroutine. create_task and TaskGroup (3.11+) are absent.
+- Slide 53 note: "no lock is needed between awaits" misleads. Shared state read before and written after an await can still interleave across tasks.
+- Slide 51: code forces mp.set_start_method('fork'), which raises ValueError on Windows and is unsafe/deprecated with threads on 3.12+; the note says Windows and macOS spawn, contradicting the code. The forcing is unnecessary: spawn/forkserver print the same {'n': 0}. No __main__ guard in code. Slide 49 never explains fork, spawn, forkserver or that arguments are pickled; the default changed to forkserver in 3.14 (Linux only) appears only on slide 56.
+- Slide 7 and 55: neither says the GIL does not make "n += 1" atomic. Slide 55 takeaway "Only the free-threaded build lost updates" reads as "GIL builds are safe"; the race exists on every build and was merely not observed. Slide 7 omits the periodic switch interval and that 3.13 free-threading was experimental (3.14 supported).
+- Slide 32 note/table: "A Lock is a Semaphore of 1" is imprecise (ownership/BoundedSemaphore); slide 27 omits that a plain Lock re-acquired by its own holder deadlocks, the reason RLock exists.
+- Slide 42/44: callbacks run in the worker thread (or caller if already done) and their exceptions are only logged; not stated. as_completed: running tasks are not stopped at "first answer" (slide 46).
+- Slide 34: no task_done()/join(), maxsize blocking, sentinel or shutdown() (3.13); the classic failure (consumer waits for ever) is absent.
+
+2. FACULTY REVIEWER
+- All 17 concept slides exist before their examples (5,7,9,11,13,16,24,27,29,32,34,36,39,42,46,49,53). Extra concepts: 19 (project), 52 (sub-interpreters, no example). Examples 15, 44, 45 have no own concept slide (covered by 13, 42).
+- Concept slides hold a one-sentence "IN SHORT" plus a table; the owner's four parts (definition, how, when, what goes wrong) are complete only in notes. An explicit "goes wrong" row exists only on 13, 16, 19(no), 24, 29, 53. Missing on 5, 7, 9, 11, 27, 32, 34, 36, 39, 42, 46, 49, 52.
+- Slides 21/22 are not runnable as printed: downloadXkcd is never shown on any slide, so the claim "a range ends one short" (slide 22) cannot be verified from the slide. Violates "runnable as printed".
+- Line counts are within 8 (max 8 on 10, 15, 28, 30), but density is not: semicolon-chained statements on 6, 14, 15, 26, 28, 30, 37, 47, 51; slide 26's core "v = n[0]; time.sleep(0.05); n[0] = v + 1" packs the three steps the lesson is about into one line. Slide 30 mixes lock, daemon, sleep and a tuple loop; slide 54 mixes async def, await, gather, run; slide 45 submits print as a task, an odd idiom.
+- Sequence flaw: slide 6 and 10 use Thread, start, join before slides 11 and 13 explain them; GIL (7) and I/O vs CPU (9) precede creation. Slide 9 claims CPU-bound gives no speed-up but demonstrates it only on slide 55.
+- Slide 51 table cell reads "0}" instead of "{'n': 0}" (garbled).
+- Wrong cross-references in notes: slide 20 ("slides 15 and 16", "slide 13"); 25 ("slide 20", "slide 21"); 31 ("Slide 24 uses a Semaphore of 2 for six threads; see also slide 18": no six-thread example exists); 40 ("slide 38 records", "slide 20", and "part 5 shows"); 50 ("slide 35", "slide 38").
+- Compliance: no ">>>", no analogies or "think of", no lead-word violations found; notes are reader-facing.
+
+3. UNDERGRADUATE READER
+- Clear enough from slide plus note: 11, 13, 16, 24, 29, 36, 46.
+- Too dense or unclear: slide 7 (GIL, free-threaded build, PYTHON_GIL, sys._is_gil_enabled in one note; why waiting releases the lock unexplained); 9 (a table row quotes the book heading "Keeping Time, Scheduling Tasks..."); 11 and 19 (rows of book section titles are noise); 39 (pool, with, max_workers, map in one note); 42 (five Future methods, no order of use); 49 (processes, three modules, Popen/poll/wait, pool in one paragraph); 52 (concurrent.interpreters unexplained, no example); 53 (coroutine, event loop, gather, to_thread, blocking in one note); 55 and 56 (tables of version numbers without a stated reading rule).
+- Slides 21/22: student cannot see what downloadXkcd does.
+
+RANKED FINDINGS
+1. "What goes wrong" missing on-slide for 13 of 17 concepts; owner's fix only partly met.
+2. Slides 21/22 not runnable as printed; key function hidden.
+3. Slide 51 fork forcing: fails on Windows, contradicts note, no spawn explanation.
+4. GIL/atomicity gap and slide 55 misleading takeaway.
+5. Slide 53 coroutine/task error and "no lock needed" claim.
+6. Wrong slide numbers in notes 20, 25, 31, 40, 50.
+7. Semicolon-packed examples (26, 28, 30) undermine "easy to read".
+8. Order: Thread/start/join used before explained (6, 10).
+9. Slide 51 table cell "0}".
+
+VERDICT: accept with findings
