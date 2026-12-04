@@ -25,14 +25,14 @@ class _T:
 T = _T()
 
 CH = 25
-OUT_DECK = "03-materials/ch25/SEN0414_Ch25_Threads_3e_v5_0_1.pptx"
-OUT_MAN = "03-materials/ch25/page/chapter_code_ch25_v2_0_1.json"
+OUT_DECK = "03-materials/ch25/SEN0414_Ch25_Threads_3e_v5_0_2.pptx"
+OUT_MAN = "03-materials/ch25/page/chapter_code_ch25_v2_0_2.json"
 IMAGE_FILES = ["story_images_v1_0_0.json"]
 TITLE = "Chapter 25: Threads"
 SUBTITLE = "Threads, locks, pools, the GIL, processes and asyncio; the multithreading that the 3rd edition dropped"
-CORE_TITLE = "SEN0414 Chapter 25: Threads (lecture deck 5.0.1)"
+CORE_TITLE = "SEN0414 Chapter 25: Threads (lecture deck 5.0.2)"
 WHEELS = {}
-MANIFEST_VERSION = "2.0.1"
+MANIFEST_VERSION = "2.0.2"
 MANIFEST_ABOUT = ("The code examples of the chapter 25 deck, in the order of the code slides (order = slide order). Every example ran under the Python 3.14.6 of the chapter's environment with requests "
                   "and beautifulsoup4; the free-threaded build of Python 3.14.6 is started as a child program where a slide asks it. Programs that wait print only what does not depend on how long they took. "
                   "The downloader asks a stand-in of the comic site that runs on 127.0.0.1; xkcd.com is never contacted. The lines that give each example its own folder are hidden helpers (lab25). "

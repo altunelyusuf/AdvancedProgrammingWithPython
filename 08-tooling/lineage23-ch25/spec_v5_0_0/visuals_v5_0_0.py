@@ -58,14 +58,14 @@ def v_daemon(s, x, y, w, h, ns, out):
 
 @need(1.4)
 def v_printed(s, x, y, w, h, ns, out):
-    err, req = lines(out)[0].split("|")
-    nrw(s, x, y, w, [["error from join()", err.strip()], ["requests made", after(req, ":")]], fs=10, fills={(1, 1): R, (2, 1): R})
+    L = lines(out)
+    nrw(s, x, y, w, [["error from join()", _tail(L[-1])], ["lines printed by download()", str(len(L) - 1)]], fs=10, fills={(1, 1): R, (2, 1): R})
 
 
 @need(2.4)
 def v_fixed(s, x, y, w, h, ns, out):
-    asked = int(lines(out)[0].split()[0])
-    chart(s, "col", x, y, w, 2.2, ["asked for", "never asked for"], [("comic numbers of 139", [asked, 139 - asked])], fs=9, legend=False, gap=60, vmax=140, major=20, axis_title="comic numbers of 139")
+    asked = int(lines(out)[0].split()[2])
+    chart(s, "col", x, y, w, 2.2, ["asked for", "never asked for"], [("comic numbers of 18", [asked, 18 - asked])], fs=9, legend=False, gap=60, vmax=20, major=5, axis_title="comic numbers of 18")
 
 
 @need(2.4)
@@ -140,7 +140,7 @@ def v_asc(s, x, y, w, h, ns, out):
 @need(1.4)
 def v_proc(s, x, y, w, h, ns, out):
     L = lines(out)
-    nrw(s, x, y, w, [["this program's dictionary", _tail(L[0])], ["set in the process", "{'n': 99}, its own copy"]], fs=10, fills={(1, 1): G, (2, 1): A})
+    nrw(s, x, y, w, [["this program's dictionary", L[0].split(": ", 1)[1]], ["set in the process", "{'n': 99}, its own copy"]], fs=10, fills={(1, 1): G, (2, 1): A})
 
 
 @need(1.4)

@@ -17,9 +17,9 @@ PARTS = {
     1: ("Part 1: Starting, waiting and ending threads", "What a thread is, why the lock matters, and how to start, wait for and end one", [
         ("shared", "Threads share the memory of their program"), ("gil", "The global interpreter lock lets one thread run Python code at a time"),
         ("create", "target, args and kwargs make a thread; start() and join() run and wait for it")]),
-    2: ("Part 2: The multithreaded downloader", "One thread for each range of ten comics, against a local stand-in site", [
-        ("printed", "The printed listing never calls start(): no request, and join() raises"),
-        ("fixed", "With start() the program asks for 125 of 139 numbers")]),
+    2: ("Part 2: The multithreaded downloader", "Threads that ask for ranges of comic numbers", [
+        ("printed", "The printed listing never calls start(): the function never runs, and join() raises"),
+        ("fixed", "With start() two threads ask for 16 of 18 numbers")]),
     3: ("Part 3: Threads that share data", "Races, locks, deadlocks, semaphores, queues and events", [
         ("race", "Two threads read 0 and both write 1 without a lock"), ("lock", "A lock makes the read and the write one step"),
         ("queue", "A queue hands items over and an Event gives a signal")]),
@@ -58,29 +58,33 @@ CONCEPTS_TAIL = "each explained in plain words"
 
 ANALOGIES = [
     ("C1", "Concept: Threads and shared memory", "A thread is a path of execution inside a program, and all the threads of a program share its memory.", [
-        ("Multithreading", "Several threads in one process, so one part of a program can work while another waits."),
-        ("threading", "The standard module that makes and controls threads."),
-        ("threading.current_thread()", "Returns the thread that runs this line; the first thread is called MainThread."),
-        ("Shared memory", "All threads read and change the same variables, which is fast and the source of races."),
+        ("Multithreading", "Several threads in one process."),
+        ("threading", "The module that makes threads."),
+        ("threading.current_thread()", "Returns the running thread; the first is MainThread."),
+        ("Shared memory", "All threads change the same variables; fast, and the source of races."),
+        ("Goes wrong when", "Two threads change one value at once."),
     ]),
-    ("C2", "Concept: The global interpreter lock", "The global interpreter lock, the GIL, lets only one thread run Python code at a time in the standard build.", [
-        ("The global interpreter lock", "One lock inside CPython; a thread needs it to run Python code."),
-        ("The free-threaded build", "Python 3.13 and later without the lock: threads run Python code together."),
+    ("C2", "Concept: The global interpreter lock", "The global interpreter lock (GIL) lets one thread run Python code at a time.", [
+        ("The global interpreter lock", "One lock in CPython; a thread needs it to run Python code."),
+        ("The free-threaded build", "Python 3.13 and later without the lock."),
         ("sys._is_gil_enabled()", "Tells whether the lock is on."),
-        ("PYTHON_GIL=1", "Switches the lock on in the free-threaded build."),
+        ("PYTHON_GIL=1", "Switches the lock on in that build."),
+        ("Goes wrong when", "A program trusts the lock to make n += 1 safe."),
     ]),
-    ("C3", "Concept: I/O-bound and CPU-bound work", "Threads help when a program waits for something outside Python, not when it only computes.", [
-        ("I/O-bound work", "Mostly waiting for a network, disk or timer; the lock is released, so waits overlap."),
-        ("CPU-bound work", "Mostly computing in Python; one thread computes at a time, so threads give no speed-up."),
-        ("time.sleep()", "Waits without using the processor; the examples use it as a wait."),
-        ("Keeping Time, Scheduling Tasks, and Launching Programs", "The heading of the book's chapter."),
+    ("C3", "Concept: I/O-bound and CPU-bound work", "Threads help when a program waits, not when it only computes.", [
+        ("I/O-bound work", "Mostly waiting; the lock is released, so waits overlap."),
+        ("CPU-bound work", "Mostly computing; one thread at a time, so no speed-up."),
+        ("time.sleep()", "Waits without the processor; the examples use it."),
+        ("Keeping Time, Scheduling Tasks, and Launching Programs", "The chapter heading."),
+        ("Goes wrong when", "Threads do CPU-bound work: no speed-up."),
     ]),
     ("C4", "Concept: Creating a thread", "threading.Thread() makes a thread object; target is its function, and args and kwargs are its arguments.", [
-        ("threading.Thread()", "Makes the thread object; nothing runs until start()."),
+        ("threading.Thread()", "Makes the object; nothing runs until start()."),
         ("target=takeANap", "The function to run, written without brackets."),
-        ("Passing Arguments to the Thread's Target Function", "The book's section on args and kwargs."),
+        ("Passing Arguments to the Thread's Target Function", "Section on args and kwargs."),
         ("args=['Cats', 'Dogs', 'Frogs']", "A list of positional arguments."),
         ("kwargs={'sep': ' & '}", "A dictionary of keyword arguments."),
+        ("Goes wrong when", "target=f() with brackets runs f at once."),
     ]),
     ("C5", "Concept: start() and join()", "start() runs the target on a new thread and returns at once; join() waits until that thread has ended.", [
         ("threadObj.start()", "Begins the thread; it can be called once for each Thread object."),
@@ -88,20 +92,21 @@ ANALOGIES = [
         ("threadDemo.py", "The book's first program: a function that sleeps and prints, run on a thread."),
         ("It goes wrong when", "start() is never called: nothing runs, and join() raises RuntimeError."),
     ]),
-    ("C6", "Concept: Daemon threads in the background", "A daemon thread is a background thread that does not keep the program alive; it is cut off when the last normal thread ends.", [
+    ("C6", "Concept: Daemon threads in the background", "A daemon thread is a background thread that is cut off when the last normal thread ends.", [
         ("daemon=True", "Marks the thread as a daemon; it must be set before start()."),
         ("Use it for", "Background work that may be dropped, such as a clock or a log writer."),
-        ("It goes wrong when", "The daemon holds a file or a lock, because it is stopped without cleaning up."),
+        ("It goes wrong when", "The daemon holds a file or a lock: it is stopped without cleanup."),
     ]),
     ("C7", "Concept: Race conditions and lost updates", "A race condition is a result that depends on which thread runs first; the usual form is the lost update.", [
         ("Concurrency Issues", "The book's section on threads that change the same variable."),
         ("Lost update", "Two threads read 0, each adds 1, and both write 1: one addition disappears."),
         ("Why it hides", "It needs a rare timing, so tests pass and the program fails later."),
     ]),
-    ("C8", "Concept: Lock, one thread at a time", "A Lock lets one thread at a time run a block of code, so a read and a write of shared data become one step.", [
-        ("threading.Lock", "Held by one thread at a time; acquire() takes it and release() gives it back."),
-        ("with lock:", "Takes the lock and releases it at the end of the block, also after an error."),
-        ("threading.RLock", "A lock that the thread holding it may take again without waiting."),
+    ("C8", "Concept: Lock, one thread at a time", "A Lock lets one thread at a time run a block, so a read and a write become one step.", [
+        ("threading.Lock", "One holder at a time; acquire() takes it, release() gives it back."),
+        ("with lock:", "Releases at the end of the block, even after an error."),
+        ("threading.RLock", "Its holder may retake it; a plain Lock then deadlocks."),
+        ("Goes wrong when", "A thread never releases it: the others wait for ever."),
     ]),
     ("C9", "Concept: Deadlock, threads that wait for ever", "A deadlock is a state in which threads wait for each other for ever, because each holds what another needs.", [
         ("Two locks", "Thread 1 holds A and wants B; thread 2 holds B and wants A; neither goes on."),
@@ -109,53 +114,60 @@ ANALOGIES = [
         ("Sign", "The program stops printing and uses no processor, but does not end."),
     ]),
     ("C10", "Concept: Semaphore, a counter of threads", "A Semaphore is a counter that lets a fixed number of threads into a block at the same time.", [
-        ("threading.Semaphore", "Semaphore(2) lets two acquirers pass; the next waits until release() is called."),
-        ("Use it for", "Limiting a shared resource, such as three connections to one server."),
-        ("Lock and Semaphore", "A Lock is a Semaphore of 1."),
+        ("threading.Semaphore", "Semaphore(2) lets two pass; the next waits for release()."),
+        ("Use it for", "Limiting a shared resource, such as connections."),
+        ("Lock and Semaphore", "A Lock behaves as a Semaphore of 1 that only its holder releases."),
+        ("Goes wrong when", "Releases and acquires do not match."),
     ]),
     ("C11", "Concept: queue.Queue hands items over", "A queue.Queue hands items from the threads that produce them to the threads that use them, and it does its own locking.", [
         ("queue", "The standard module of queues that threads share."),
         ("queue.Queue", "First in, first out: put() adds an item, and get() waits until an item is there."),
         ("Use it for", "Producers and consumers: threads share items and not variables."),
+        ("Goes wrong when", "get() waits on a queue that no thread fills."),
     ]),
     ("C12", "Concept: Event, a signal between threads", "An Event is a flag that threads wait on until another thread sets it.", [
         ("threading.Event", "wait() blocks until set() is called; clear() lowers the flag again."),
         ("Use it for", "A start signal for many threads, or a request to stop."),
         ("Event and Lock", "An Event gives a signal; a Lock protects data."),
+        ("Goes wrong when", "set() is never called, so the waiting threads block for ever."),
     ]),
     ("C13", "Concept: ThreadPoolExecutor, a pool of threads", "A ThreadPoolExecutor starts a fixed number of worker threads and reuses them for many tasks.", [
-        ("concurrent.futures", "The standard module with thread pools and process pools."),
-        ("concurrent.futures.ThreadPoolExecutor()", "The pool of worker threads; the with statement shuts it down."),
-        ("max_workers", "The number of worker threads; the default is the number of CPUs plus 4, at most 32."),
-        ("executor.map()", "Calls a function for every input; the results come back in the order of the inputs."),
+        ("concurrent.futures", "The module with the pools."),
+        ("concurrent.futures.ThreadPoolExecutor()", "The worker pool; the with statement shuts it down."),
+        ("max_workers", "The number of workers; the default is CPUs plus 4, at most 32."),
+        ("executor.map()", "Calls a function for every input; results come in input order."),
+        ("Goes wrong when", "A task's error stays hidden until result() is called."),
     ]),
-    ("C14", "Concept: Future, a result not ready yet", "A Future stands for a result that is not ready yet; submit() returns it at once.", [
-        ("executor.submit()", "Starts one call on the pool and returns its Future."),
-        ("future.result()", "Waits for the call and returns its value, or raises its error."),
-        ("done() and cancel()", "done() tells whether the call has ended; cancel() stops a call that has not started."),
-        ("add_done_callback()", "Calls a function with the Future when the call is done."),
+    ("C14", "Concept: Future, a result not ready yet", "A Future stands for a result not ready yet; submit() returns it.", [
+        ("executor.submit()", "Starts one call and returns its Future."),
+        ("future.result()", "Waits and returns the value, or raises its error."),
+        ("done() and cancel()", "done() tells if the call ended; cancel() stops one not started."),
+        ("add_done_callback()", "Calls a function with the Future when done."),
+        ("Goes wrong when", "cancel() on a running call returns False."),
     ]),
     ("C15", "Concept: as_completed, results as they finish", "as_completed() gives the Futures in the order in which they finish, not the order in which they were submitted.", [
         ("map()", "Results in the order of the inputs; a slow first call holds up the others."),
         ("as_completed()", "Gives each Future as soon as it is done."),
         ("Use it for", "Showing results early, or stopping at the first answer."),
+        ("Goes wrong when", "The first answer arrives, but the other calls keep running."),
     ]),
-    ("C16", "Concept: Processes with their own memory", "A process is a program of its own with its own memory: it has its own lock and shares no variables.", [
-        ("multiprocessing", "Runs a function in another process; it changes its own copy of the variables."),
+    ("C16", "Concept: Processes with their own memory", "A process is a program with its own memory, its own lock and no shared variables.", [
+        ("multiprocessing", "Runs a function in another process, on its own copy of the variables."),
         ("ProcessPoolExecutor", "A pool of worker processes."),
-        ("subprocess", "The module that starts other programs."),
+        ("subprocess", "Starts other programs."),
         ("subprocess.Popen()", "Starts a program and returns at once."),
-        ("Launching Other Programs from Python", "The last section of the book's chapter."),
+        ("Launching Other Programs from Python", "The book's last section."),
+        ("Goes wrong when", "A changed variable never reaches the parent."),
     ]),
     ("A5i", "Sub-interpreters: a pool new in Python 3.14", "A sub-interpreter is an interpreter inside the process, with its own variables and its own lock.", [
         ("InterpreterPoolExecutor", "A pool whose workers are sub-interpreters, new in Python 3.14."),
         ("concurrent.interpreters", "The module for sub-interpreters, new in Python 3.14."),
     ]),
-    ("C17", "Concept: asyncio, tasks on one thread", "asyncio runs many tasks on one thread; a task gives way at each await, so waiting overlaps without more threads.", [
-        ("asyncio", "The standard module for tasks that overlap their waiting on one thread."),
+    ("C17", "Concept: asyncio, tasks on one thread", "asyncio runs many tasks on one thread; at an await a task gives way.", [
+        ("asyncio", "The module for tasks that overlap their waiting."),
         ("asyncio.gather()", "Runs several awaitable calls together and returns their results in order."),
         ("asyncio.to_thread()", "Runs a blocking call on a worker thread, so the event loop stays free."),
-        ("It goes wrong when", "A task calls a blocking function such as time.sleep(), and all tasks stall."),
+        ("It goes wrong when", "A blocking call such as time.sleep() stalls all tasks."),
     ]),
     ("A2", "The multithreaded XKCD downloader project", "The book's project downloads comics with threads: a function, one thread for each range, and a join for every thread.", [
         ("Project: Multithreaded XKCD Downloader", "A program that downloads many comic pages and their images, with one thread for each range."),
@@ -176,7 +188,7 @@ TAKEAWAY = {
     "once": "A Thread object starts once; a second start() raises.",
     "daemon": "A daemon thread is cut off when the program ends.",
     "printed": "Without start() no request is made, and join() raises.",
-    "fixed": "With start() the ranges skip every tenth number.",
+    "fixed": "With start() each range skips its end number.",
     "race": "Without a lock both threads write 1; one addition is lost.",
     "lock": "With a lock both additions count and the result is 2.",
     "dead": "Two locks taken in opposite orders leave both threads waiting.",
