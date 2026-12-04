@@ -108,3 +108,9 @@ RESULT_SAYS = {
     "proc": "The dictionary of this program is unchanged.",
     "async": "Three waits overlapped on one thread: 1, 2, 3.",
 }
+
+_EX = {"C1": "shared", "C2": "gil", "C3": "iobound", "C4": "create", "C5": "startjoin", "C6": "daemon", "C7": "race", "C8": "lock", "C9": "dead", "C10": "sem", "C11": "queue",
+       "C12": "event", "C13": "pool", "C14": "future", "C15": "asc", "C16": "proc", "C17": "async"}
+for _k, _v in _EX.items():
+    if "slide" not in NOTES[_k]:
+        NOTES[_k] += " The example of this concept is on slide %d." % E(_v)
