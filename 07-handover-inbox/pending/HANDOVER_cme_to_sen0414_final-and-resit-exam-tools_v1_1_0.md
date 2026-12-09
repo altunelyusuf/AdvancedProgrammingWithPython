@@ -3,8 +3,16 @@
 To: the SEN0414 Advanced Programming course session.
 Why now: the owner's instruction of 2026-12-08 17:11. The final (14.12.2026, 10:00) and the resit follow the midterm's structure and style.
 The tools are ready so this session can build both exams. The questions are this session's own work: the tools hold no final or resit item.
-Coverage: the owner gives the chapters each exam covers (his message of 2026-12-09 10:00): not all chapters were taught. The tools take the
-chapters from the exam's design file, so write the owner's coverage there and nowhere else.
+Version 1.1.0 adds the owner's coverage (his message of 2026-12-09 10:07).
+
+## Coverage of the final (the owner's decision)
+Your assessment record 1.1.0 holds the coverage: the midterm's chapters plus chapters 9, 10, 11 and 25. Write the same list in the final
+design's blueprint chapters and in its scope_rule.decks. The tools take the chapters from that file and from nowhere else.
+On 2026-12-09 the tools were checked over chapters 1 to 11 and 25, which include that coverage:
+- The taught vocabulary builds: every latest deck matches, 4014 entries.
+- The copy check reads its seeds over those chapters (1549 seeds).
+- Chapter 10 has no question bank on its page, so the census names it. Its quiz and its code listings are still compared.
+- The critical-point files exist for chapters 1 to 8 only. Items from chapters 9, 10, 11 and 25 need their own.
 
 ## What you can use
 All tools are in the private exam repository you used for the midterm, folder exams/SEN0414. Older versions stay unchanged, and the midterm
