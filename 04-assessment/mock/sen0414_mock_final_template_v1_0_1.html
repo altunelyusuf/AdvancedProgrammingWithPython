@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEN0414 Mock Final</title>
+<meta name="claude:search" content="A practice exam builder for the SEN0414 Advanced Programming course in Python. Students choose chapters, build a timed paper in the final's four-question shape with choice, gap, matching and ordering parts, then see their score, the right answers and explanations. Also called a mock exam or practice test.">
+<style>
+:root{color-scheme:light;--ink:#2B2622;--mute:#6E655C;--accent:#2F6D62;--warm:#D97A14;--card:#F2ECE1;--line:#DFD6C7;--code:#23272E;--ok:#1A7F37;--bad:#B42318;--bg:#FAF6EF;--panel:#F6F0E3;--band:#EFE6D6;--fs:17px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--band);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+header h1{font-size:1.1em;margin:0;font-weight:650}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+nav button:disabled{opacity:.45;cursor:not-allowed}
+.spacer{flex:1}
+.timer{font-variant-numeric:tabular-nums;font-weight:650;padding:6px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.timer.low{color:#fff;background:var(--bad);border-color:var(--bad)}
+.size button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:18px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 16px}
+.card h2{margin:0 0 8px;font-size:1.15em}
+.note{color:var(--mute);font-size:.93em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips label{display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:8px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{background:var(--accent);color:#fff;border:0;padding:10px 18px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.q{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 18px}
+.q > h3{margin:0 0 4px;font-size:1.08em}
+.part{border-top:1px dashed var(--line);padding:12px 0 4px;margin-top:10px}
+.part:first-of-type{border-top:0}
+.lbl{font-weight:700;margin-right:6px}
+.pts{color:var(--mute);font-size:.88em;margin-left:6px}
+pre.code{background:var(--code);color:#E6E1D8;border-radius:9px;padding:12px 14px;overflow-x:auto;font:15px/1.5 "Courier New",monospace;margin:8px 0;white-space:pre}
+pre.code .kw{color:#F0A35E}pre.code .st{color:#9FD18B}pre.code .cm{color:#9A938A;font-style:italic}pre.code .nu{color:#E6C07B}pre.code .gap{background:var(--warm);color:#fff;border-radius:4px;padding:0 4px}
+.opts{display:grid;gap:6px;margin:6px 0}
+.opts label{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+.opts label span.l{font-weight:700;min-width:1.8em}
+.opts label pre{margin:0;font:15px/1.45 "Courier New",monospace;white-space:pre-wrap}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.bank span{background:var(--band);border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-family:"Courier New",monospace}
+.bank b{font-family:system-ui;margin-right:6px;color:var(--accent)}
+table.grid{border-collapse:collapse;width:100%;margin:6px 0}
+table.grid td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:#fff}
+.res-ok{color:var(--ok);font-weight:650}.res-bad{color:var(--bad);font-weight:650}
+.why{background:var(--panel);border-left:4px solid var(--accent);padding:6px 10px;margin:6px 0;border-radius:0 8px 8px 0}
+.score{font-size:2.2em;font-weight:750}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.ref h3{margin:14px 0 4px;font-size:1em;color:var(--accent)}
+.ref table td:first-child{font-family:"Courier New",monospace;white-space:nowrap;padding-right:14px}
+.ref table td:last-child{font-family:"Courier New",monospace;color:var(--mute)}
+@media (max-width:640px){main{padding:10px}.q{padding:12px}header{padding:8px 10px}.ref table td{white-space:normal!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>SEN0414 Mock Final</h1>
+ <nav>
+  <button data-tab="build" class="on">Build</button>
+  <button data-tab="exam" disabled>Exam</button>
+  <button data-tab="results" disabled>Results</button>
+  <button data-tab="ref">Reference</button>
+ </nav>
+ <span class="spacer"></span>
+ <span class="timer" id="timer" hidden>60:00</span>
+ <span class="size" title="Text size"><button id="smaller" aria-label="Smaller text">A-</button> <button id="bigger" aria-label="Bigger text">A+</button></span>
+</header>
+<main>
+<section id="build" class="on">
+ <div class="card">
+  <h2>Build your own final</h2>
+  <p>Each build draws a new paper in the final's shape: four questions of 25 points, 100 in all. Question 1 has six choice parts; question 2 fills gaps in a program and in a sentence; question 3 matches five items and adds two choice parts; question 4 puts five steps in order and adds two choice parts. You see your answers, the right answers and why only after you finish, and you can build and take as many papers as you like.</p>
+  <p class="note">These are practice questions written for the course and taken from the chapter pages. They are not the questions of the final.</p>
+ </div>
+ <div class="card">
+  <h2>Chapters</h2>
+  <div class="chips" id="chapters"></div>
+  <div class="row"><button class="btn alt" id="all">All</button><button class="btn alt" id="none">None</button></div>
+ </div>
+ <div class="card">
+  <h2>Length and time</h2>
+  <div class="row">
+   <label><input type="radio" name="len" value="full" checked> Full paper: four questions, 100 points</label>
+   <label><input type="radio" name="len" value="half"> Half paper: questions 1 and 2, 50 points</label>
+  </div>
+  <div class="row"><label><input type="checkbox" id="timed" checked> Timed: 60 minutes for the full paper, 30 for the half</label></div>
+  <div class="row"><button class="btn" id="go">Build my exam</button><span class="note" id="buildmsg"></span></div>
+ </div>
+</section>
+<section id="exam"><div id="paper"></div><div class="row"><button class="btn" id="finish">Finish and see my results</button></div></section>
+<section id="results"><div id="report"></div></section>
+<section id="ref" class="ref"><div class="card" id="refbody"></div></section>
+</main>
+<script type="application/json" id="bank"><!--BANK--></script>
+<script type="application/json" id="blueprint"><!--BLUEPRINT--></script>
+<script type="application/json" id="reference"><!--REFERENCE--></script>
+<script>
+(function(){
+"use strict";
+function J(id){try{return JSON.parse(document.getElementById(id).textContent)}catch(e){return null}}
+var BANK=J("bank")||{items:[],chapters:[]}, BP=J("blueprint")||{}, REF=J("reference")||{sections:[]};
+var NAMES=BP.chapterNames||{}, LET="ABCDEFGH".split("");
+var state=null, timerId=null, endAt=0;
+function $(s,r){return (r||document).querySelector(s)}
+function el(t,a,h){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var KW=/\b(import|from|as|def|return|for|in|if|elif|else|while|with|try|except|finally|global|not|and|or|is|None|True|False|print|lambda|class|pass|break|continue)\b/;
+function hl(code){
+ var out="",re=/(#[^\n]*)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|(\[\[\d+\]\])|(\b\d+\b)|([A-Za-z_]\w*)|([\s\S])/g,m;
+ while((m=re.exec(code))){
+  if(m[1])out+='<span class="cm">'+esc(m[1])+"</span>";
+  else if(m[2])out+='<span class="st">'+esc(m[2])+"</span>";
+  else if(m[3])out+='<span class="gap">'+m[3].replace(/\[\[(\d+)\]\]/,"[$1]")+"</span>";
+  else if(m[4])out+='<span class="nu">'+m[4]+"</span>";
+  else if(m[5])out+=KW.test(m[5])&&m[5].match(KW)[0]===m[5]?'<span class="kw">'+m[5]+"</span>":m[5];
+  else out+=esc(m[6]);
+ }
+ return out;
+}
+// tabs
+function tab(name){document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id===name)});window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){if(!b.disabled)tab(b.dataset.tab)}});
+// text size
+var fs=17;function setfs(v){fs=Math.max(14,Math.min(24,v));document.documentElement.style.setProperty("--fs",fs+"px")}
+$("#smaller").onclick=function(){setfs(fs-1)};$("#bigger").onclick=function(){setfs(fs+1)};
+// chapters
+var chips=$("#chapters");
+(BANK.chapters||[]).forEach(function(c){var l=el("label");l.innerHTML='<input type="checkbox" value="'+c+'" checked> '+esc(NAMES[c]||("Chapter "+c));chips.appendChild(l)});
+$("#all").onclick=function(){chips.querySelectorAll("input").forEach(function(i){i.checked=true})};
+$("#none").onclick=function(){chips.querySelectorAll("input").forEach(function(i){i.checked=false})};
+function chosen(){var s={};chips.querySelectorAll("input:checked").forEach(function(i){s[i.value]=1});return s}
+// building
+function pool(type,ch){return BANK.items.filter(function(it){return it.type===type&&ch[it.ch[0]]})}
+// every chosen chapter has the same chance, however many items it holds: a chapter is drawn first, then an item of it
+function take(list,n,used){
+ var by={},out=[];list.forEach(function(it){if(!used[it.id]){(by[it.ch[0]]=by[it.ch[0]]||[]).push(it)}});
+ var chs=shuf(Object.keys(by));
+ while(out.length<n&&chs.length){
+  var c=chs[Math.floor(Math.random()*chs.length)],l=by[c],it=l.splice(Math.floor(Math.random()*l.length),1)[0];
+  used[it.id]=1;out.push(it);if(!l.length)chs.splice(chs.indexOf(c),1);
+ }
+ return out;
+}
+function build(){
+ var ch=chosen();if(!Object.keys(ch).length){$("#buildmsg").textContent="Choose at least one chapter.";return}
+ var half=document.querySelector('input[name=len]:checked').value==="half";
+ var qs=BP.questions.slice(0,half?2:4),used={},paper=[],short=[];
+ qs.forEach(function(q,qi){
+  var parts=[];
+  q.parts.forEach(function(p){
+   var got=take(pool(p.type,ch),p.n,used);
+   if(got.length<p.n&&p.type!=="mcq"){ // no item of this type in the chosen chapters: choice parts take its points
+    short.push(p.type);var need=p.type==="blank"?4:p.type==="cloze"?2:p.type==="mcq"?0:3;
+    var extra=take(pool("mcq",ch),need,used);var share=Math.floor(p.points/Math.max(1,extra.length));
+    extra.forEach(function(it,k){parts.push({it:it,points:k===extra.length-1?p.points-share*(extra.length-1):share})});
+   }else got.forEach(function(it,k){parts.push({it:it,points:Array.isArray(p.points)?p.points[k]:p.points})});
+  });
+  paper.push({n:qi+1,title:q.title,line:q.line,parts:parts});
+ });
+ paper.forEach(function(q){q.parts.forEach(function(p,k){p.label=q.n+String.fromCharCode(97+k);prep(p)})});
+ state={paper:paper,half:half,done:false,started:Date.now()};
+ render();
+ document.querySelector('nav button[data-tab=exam]').disabled=false;
+ document.querySelector('nav button[data-tab=results]').disabled=true;
+ $("#buildmsg").textContent=short.length?"Some chosen chapters have no "+short.join(", ")+" items, so choice parts take their points.":"";
+ tab("exam");startTimer(half?(BP.minutes/2):BP.minutes);
+}
+function codes(n){var c=shuf([11,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36,37,38,39]).slice(0,n);return c}
+function prep(p){
+ var it=p.it;
+ if(it.type==="mcq"){p.order=shuf(it.options.map(function(_,i){return i}))}
+ else if(it.type==="blank"||it.type==="cloze"){p.order=shuf(it.bank.map(function(_,i){return i}));p.codes=codes(it.bank.length)}
+ else if(it.type==="match"){p.order=shuf(it.responses.map(function(_,i){return i}))}
+ else if(it.type==="order"){p.order=shuf(it.steps.map(function(_,i){return i}))}
+}
+function partHTML(p){
+ var it=p.it,h='<div class="part"><div><span class="lbl">'+p.label+')</span>'+esc(it.stem)+'<span class="pts">('+p.points+' points)</span></div>';
+ var name="a"+p.label;
+ if(it.code)h+='<pre class="code">'+hl(it.code)+"</pre>";
+ if(it.type==="mcq"){
+  h+='<div class="opts">';p.order.forEach(function(oi,k){h+='<label><input type="radio" name="'+name+'" value="'+oi+'"><span class="l">'+LET[k]+")</span><pre>"+esc(it.options[oi])+"</pre></label>"});h+="</div>";
+ }else if(it.type==="blank"||it.type==="cloze"){
+  if(it.text)h+='<p>'+esc(it.text).replace(/\[\[(\d+)\]\]/g,'<span class="pts" style="font-weight:700;color:var(--warm)">[$1]</span>')+"</p>";
+  h+='<div class="bank">';p.order.forEach(function(bi,k){h+="<span><b>"+p.codes[k]+"</b>"+esc(it.bank[bi])+"</span>"});h+="</div>";
+  h+='<table class="grid">';for(var g=0;g<it.answer.length;g++){h+="<tr><td>Gap ["+(g+1)+"]</td><td><select name=\""+name+"-"+g+"\"><option value=\"\">code</option>";p.order.forEach(function(bi,k){h+='<option value="'+bi+'">'+p.codes[k]+"</option>"});h+="</select></td></tr>"}h+="</table>";
+ }else if(it.type==="match"){
+  h+='<table class="grid">';p.order.forEach(function(ri,k){h+="<tr><td><b>"+LET[k]+")</b></td><td>"+esc(it.responses[ri])+"</td></tr>"});h+="</table>";
+  h+='<table class="grid">';it.premises.forEach(function(pr,i){h+="<tr><td>"+(i+1)+". "+esc(pr)+'</td><td><select name="'+name+"-"+i+'"><option value="">letter</option>';p.order.forEach(function(ri,k){h+='<option value="'+ri+'">'+LET[k]+"</option>"});h+="</select></td></tr>"});h+="</table>";
+ }else if(it.type==="order"){
+  h+='<table class="grid">';p.order.forEach(function(si,k){var s=it.code_order?"<code>"+esc(it.steps[si])+"</code>":esc(it.steps[si]);h+="<tr><td>"+s+'</td><td><select name="'+name+"-"+si+'"><option value="">place</option>';for(var x=1;x<=it.steps.length;x++)h+='<option value="'+x+'">'+x+"</option>";h+="</select></td></tr>"});h+="</table>";
+ }
+ return h+"</div>";
+}
+function render(){
+ var h="";state.paper.forEach(function(q){h+='<div class="q"><h3>Question '+q.n+": "+esc(q.title)+'</h3><div class="note">'+esc(q.line)+"</div>";q.parts.forEach(function(p){h+=partHTML(p)});h+="</div>"});
+ $("#paper").innerHTML=h;
+}
+// marking
+function val(n){var e=document.querySelector('[name="'+n+'"]');if(!e)return "";if(e.type==="radio"){var c=document.querySelector('[name="'+n+'"]:checked');return c?c.value:""}return e.value}
+function mark(){
+ var total=0,max=0,byCh={};
+ state.paper.forEach(function(q){q.got=0;q.max=0;q.parts.forEach(function(p){
+  var it=p.it,name="a"+p.label,units=[],per;
+  if(it.type==="mcq"){var v=val(name);units.push({given:v===""?null:+v,right:it.answer,ok:v!==""&&+v===it.answer,pts:p.points})}
+  else if(it.type==="blank"||it.type==="cloze"){per=p.points/it.answer.length;it.answer.forEach(function(a,g){var v=val(name+"-"+g);units.push({given:v===""?null:+v,right:a,ok:v!==""&&+v===a,pts:per})})}
+  else if(it.type==="match"){per=p.points/it.premises.length;it.premises.forEach(function(_,i){var v=val(name+"-"+i),right=LET.indexOf(it.answer[i]);units.push({given:v===""?null:+v,right:right,ok:v!==""&&+v===right,pts:per})})}
+  else if(it.type==="order"){per=p.points/it.steps.length;it.steps.forEach(function(_,si){var v=val(name+"-"+si);units.push({given:v===""?null:+v,right:si+1,ok:v!==""&&+v===si+1,pts:per})})}
+  p.units=units;p.got=0;units.forEach(function(u){if(u.ok)p.got+=u.pts});p.got=Math.round(p.got*100)/100;
+  q.got+=p.got;q.max+=p.points;
+  var c=it.ch[0];byCh[c]=byCh[c]||{got:0,max:0};byCh[c].got+=p.got;byCh[c].max+=p.points;
+ });total+=q.got;max+=q.max});
+ return {total:Math.round(total*10)/10,max:max,byCh:byCh};
+}
+function answerText(p,u,idx,which){
+ var it=p.it,v=which==="given"?u.given:u.right;if(v===null||v===undefined)return "no answer";
+ if(it.type==="mcq")return LET[p.order.indexOf(v)]+") "+it.options[v];
+ if(it.type==="blank"||it.type==="cloze")return p.codes[p.order.indexOf(v)]+" "+it.bank[v];
+ if(it.type==="match")return LET[p.order.indexOf(v)]+") "+it.responses[v];
+ if(it.type==="order")return "place "+v;
+ return String(v);
+}
+function finish(auto){
+ if(!state||state.done)return;
+ var fb=$("#finish");
+ if(!auto&&!fb.dataset.sure){fb.dataset.sure="1";fb.textContent="Click again to finish: answers cannot be changed after this";setTimeout(function(){delete fb.dataset.sure;fb.textContent="Finish and see my results"},5000);return}
+ delete fb.dataset.sure;fb.textContent="Finish and see my results";
+ state.done=true;stopTimer();
+ var r=mark(),mins=Math.round((Date.now()-state.started)/60000);
+ var h='<div class="card"><div class="score">'+r.total+" / "+r.max+'</div><div class="bar"><i style="width:'+(100*r.total/r.max)+'%"></i></div><p class="note">'+(auto?"Time is up. ":"")+"You took about "+mins+" minute"+(mins===1?"":"s")+'.</p><div class="row"><button class="btn" id="again">Build a new paper</button><button class="btn alt" id="retake">Take the same paper again</button></div></div>';
+ h+='<div class="card"><h2>By chapter</h2><table class="grid">';Object.keys(r.byCh).sort(function(a,b){return a-b}).forEach(function(c){var x=r.byCh[c];h+="<tr><td>"+esc(NAMES[c]||("Chapter "+c))+"</td><td>"+(Math.round(x.got*10)/10)+" / "+x.max+'</td><td style="width:40%"><div class="bar"><i style="width:'+(100*x.got/x.max)+'%"></i></div></td></tr>'});h+="</table></div>";
+ state.paper.forEach(function(q){h+='<div class="q"><h3>Question '+q.n+": "+(Math.round(q.got*10)/10)+" / "+q.max+"</h3>";q.parts.forEach(function(p){
+  var it=p.it;h+='<div class="part"><div><span class="lbl">'+p.label+")</span>"+esc(it.stem)+'<span class="pts">('+p.got+" of "+p.points+")</span></div>";
+  if(it.code)h+='<pre class="code">'+hl(it.code)+"</pre>";
+  if(it.text)h+="<p>"+esc(it.text).replace(/\[\[(\d+)\]\]/g,"[$1]")+"</p>";
+  h+='<table class="grid">';p.units.forEach(function(u,i){
+   var what=it.type==="mcq"?"":it.type==="match"?(i+1)+". "+esc(it.premises[i]):it.type==="order"?(it.code_order?"<code>"+esc(it.steps[i])+"</code>":esc(it.steps[i])):"Gap ["+(i+1)+"]";
+   h+="<tr><td>"+what+"</td><td>Your answer: "+esc(answerText(p,u,i,"given"))+(u.ok?' <span class="res-ok">right</span>':' <span class="res-bad">wrong</span><br>Right answer: '+esc(answerText(p,u,i,"right")))+"</td></tr>";
+  });h+="</table>";
+  if(it.why)h+='<div class="why">'+esc(it.why)+"</div>";
+  h+="</div>"});h+="</div>"});
+ $("#report").innerHTML=h;
+ document.querySelector('nav button[data-tab=results]').disabled=false;
+ document.querySelector('nav button[data-tab=exam]').disabled=true;
+ tab("results");
+ $("#again").onclick=function(){tab("build")};
+ $("#retake").onclick=function(){state.paper.forEach(function(q){q.parts.forEach(prep)});state.done=false;state.started=Date.now();render();document.querySelector('nav button[data-tab=exam]').disabled=false;document.querySelector('nav button[data-tab=results]').disabled=true;tab("exam");startTimer(state.half?BP.minutes/2:BP.minutes)};
+}
+$("#finish").onclick=function(){finish(false)};
+$("#go").onclick=build;
+// timer
+function startTimer(min){stopTimer();var t=$("#timer");if(!$("#timed").checked){t.hidden=true;return}t.hidden=false;endAt=Date.now()+min*60000;tick();timerId=setInterval(tick,1000)}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null;$("#timer").hidden=true}
+function tick(){var s=Math.max(0,Math.round((endAt-Date.now())/1000)),t=$("#timer");t.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");t.classList.toggle("low",s<300);if(s<=0)finish(true)}
+// reference
+(function(){var h="<h2>Reference</h2><p class=\"note\">What the main calls of the chapters do, with short examples. On the final, a reference page is printed with the paper.</p>";REF.sections.forEach(function(s){h+="<h3>"+esc(s.title)+'</h3><table class="grid">';s.rows.forEach(function(r){h+="<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td><td>"+esc(r[2]||"")+"</td></tr>"});h+="</table>"});$("#refbody").innerHTML=h})();
+})();
+</script>
+</body>
+</html>
