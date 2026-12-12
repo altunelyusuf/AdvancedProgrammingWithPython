@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEN0414 Mock Final</title>
+<meta name="claude:search" content="An exam generator for the SEN0414 Advanced Programming course in Python. Each build makes a new practice paper in the final's four-question shape from question templates whose names, data and values change, then shows the score, right answers, reasoning and citations to slides, chapter pages and Python documentation, with an in-browser Python to run and step through each program. Also called a mock exam or practice test generator.">
+<style>
+:root{color-scheme:light;--ink:#2B2622;--mute:#6E655C;--accent:#2F6D62;--warm:#D97A14;--card:#F2ECE1;--line:#DFD6C7;--code:#23272E;--ok:#1A7F37;--bad:#B42318;--bg:#FAF6EF;--panel:#F6F0E3;--band:#EFE6D6;--fs:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre{font-family:"Courier New",monospace}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+header.top{position:sticky;top:0;z-index:20;background:var(--band);border-bottom:1px solid var(--line)}
+.titlebar{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.titlebar h1{font-size:1.08em;margin:0;font-weight:650}
+.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px;min-height:36px}
+.spacer{flex:1}
+.timer{font-variant-numeric:tabular-nums;font-weight:650;padding:5px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.timer.low{color:#fff;background:var(--bad);border-color:var(--bad)}
+nav.views,nav.subs,nav.subsubs{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+nav.views button{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 14px;font-weight:600}
+nav.views button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+nav.subs button{border:0;border-bottom:3px solid transparent;background:none;padding:4px 10px}
+nav.subs button.on{border-bottom-color:var(--accent);font-weight:650}
+nav.subsubs button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:2px 11px;font-size:.92em}
+nav.subsubs button.on{border-color:var(--warm);color:var(--warm);font-weight:650}
+nav button:disabled{opacity:.45;cursor:not-allowed}
+.crumb{padding:0 14px 6px;color:var(--mute);font-size:.88em}
+</style>
+<header class="top">
+ <div class="titlebar">
+  <button class="iconbtn" id="exploreBtn" aria-label="Open the explorer" aria-expanded="false">☰</button>
+  <h1>SEN0414 Mock Final</h1>
+  <span class="spacer"></span>
+  <span class="timer" id="timer" hidden>60:00</span>
+  <button class="iconbtn" id="fsDown" aria-label="Smaller text">A−</button><button class="iconbtn" id="fsUp" aria-label="Larger text">A+</button>
+ </div>
+ <nav class="views" id="views" aria-label="Main menu"></nav>
+ <nav class="subs" id="subs" aria-label="Sub menu"></nav>
+ <nav class="subsubs" id="subsubs" aria-label="Third level"></nav>
+ <div class="crumb" id="crumb"></div>
+</header>
+<style>
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr) minmax(0,420px);}
+.shell.nocard{grid-template-columns:270px minmax(0,1fr)}
+.shell{gap:0;min-height:calc(100vh - 150px)}
+aside.tree{border-right:1px solid var(--line);background:var(--panel);padding:10px 6px;overflow:auto;max-height:calc(100vh - 150px);position:sticky;top:150px}
+.tree ul{list-style:none;margin:0;padding-left:14px}.tree>ul{padding-left:2px}
+.tree li>div{display:flex;gap:6px;align-items:center;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree li>div:hover{background:var(--band)}.tree li>div.sel{background:var(--accent);color:#fff}
+.tree .tw{width:1em;text-align:center;color:var(--mute)}.tree li>div.sel .tw{color:#fff}
+main{padding:16px 18px;min-height:60vh}
+aside.card{border-left:1px solid var(--line);background:var(--card);padding:14px 16px;overflow:auto;max-height:calc(100vh - 150px);position:sticky;top:150px}
+aside.card h2{margin:0 0 6px;font-size:1.05em}
+.closecard{float:right}
+@media (max-width:1100px){.shell{grid-template-columns:240px minmax(0,1fr)}aside.card{position:fixed;inset:auto 0 0 0;max-height:62vh;border-left:0;border-top:2px solid var(--accent);z-index:30;box-shadow:0 -6px 20px rgba(0,0,0,.12)}aside.card[hidden]{display:none}}
+@media (max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}aside.tree{position:fixed;left:0;top:0;bottom:0;width:82%;max-width:320px;z-index:40;max-height:none;transform:translateX(-105%);transition:transform .2s}aside.tree.open{transform:none;box-shadow:6px 0 22px rgba(0,0,0,.2)}main{padding:12px}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.box h2{margin:0 0 6px;font-size:1.1em}
+.note{color:var(--mute);font-size:.92em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:5px 10px;border-radius:8px;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;padding:9px 16px;border-radius:9px;font-weight:600;min-height:40px}
+.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:16px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:#fff}
+.q{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.q>h3{margin:0 0 2px;font-size:1.05em}
+.part{border-top:1px dashed var(--line);padding:12px 0 4px;margin-top:10px}
+.part:first-of-type{border-top:0}
+.part.focus{outline:2px solid var(--warm);outline-offset:6px;border-radius:6px}
+.lbl{font-weight:700;margin-right:6px}.pts{color:var(--mute);font-size:.86em;margin-left:6px}
+.det{font-size:.86em;margin-left:8px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:1px 8px}
+pre.code{background:var(--code);color:#E6E1D8;border-radius:9px;padding:11px 13px;overflow-x:auto;font-size:14.5px;line-height:1.5;margin:8px 0;white-space:pre}
+pre.code .kw{color:#F0A35E}pre.code .st{color:#9FD18B}pre.code .cm{color:#9A938A;font-style:italic}pre.code .nu{color:#E6C07B}pre.code .gap{background:var(--warm);color:#fff;border-radius:4px;padding:0 4px}
+pre.code .cur{background:rgba(217,122,20,.35);display:inline-block;width:100%}
+.opts{display:grid;gap:6px;margin:6px 0}
+.opts label{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.opts label .l{font-weight:700;min-width:1.8em}.opts label pre{margin:0;white-space:pre-wrap;font-size:14.5px}
+.opts label.right{border-color:var(--ok);background:#E7F4EA}.opts label.wrong{border-color:var(--bad);background:#FBEAE8}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.bank span{background:var(--band);border:1px solid var(--line);border-radius:7px;padding:2px 9px;font-family:"Courier New",monospace}
+.bank b{font-family:system-ui;margin-right:6px;color:var(--accent)}
+table.grid{border-collapse:collapse;width:100%;margin:6px 0}
+table.grid td,table.grid th{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.ok{color:var(--ok);font-weight:650}.bad{color:var(--bad);font-weight:650}
+.why{background:var(--panel);border-left:4px solid var(--accent);padding:6px 10px;margin:8px 0;border-radius:0 8px 8px 0}
+.score{font-size:2.1em;font-weight:750}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.cites{margin:8px 0;padding:0 0 0 18px}.cites li{margin:3px 0}
+.out{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-family:"Courier New",monospace;font-size:14px;min-height:2.2em}
+.vars{font-size:.9em}.vars td:first-child{font-family:"Courier New",monospace;font-weight:600}
+.ref h3{margin:14px 0 4px;font-size:1em;color:var(--accent)}
+.ref td:first-child{font-family:"Courier New",monospace;white-space:nowrap;padding-right:14px}.ref td:last-child{font-family:"Courier New",monospace;color:var(--mute)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:.82em;color:var(--mute);margin-left:6px}
+textarea.play{width:100%;min-height:220px;font-family:"Courier New",monospace;font-size:14.5px;resize:vertical}
+@media (max-width:600px){.ref td{white-space:normal!important}}
+</style>
+<div class="shell nocard">
+ <aside class="tree" id="tree" aria-label="Explorer"></aside>
+ <main id="main"></main>
+ <aside class="card" id="card" aria-label="Details" hidden></aside>
+</div>
+<script id="templates-src">
+<!--TEMPLATES-->
+</script>
+<script type="application/json" id="blueprint"><!--BLUEPRINT--></script>
+<script type="application/json" id="bank"><!--BANK--></script>
+<script type="application/json" id="cites"><!--CITES--></script>
+<script type="application/json" id="reference"><!--REFERENCE--></script>
+<script type="application/json" id="check"><!--CHECK--></script>
+<script>
+{
+"use strict";
+const J=id=>{try{return JSON.parse(document.getElementById(id).textContent)}catch(e){return null}};
+const G=window.EXAMGEN, BP=J("blueprint")||{}, BANK=J("bank")||{items:[],chapters:[]}, CITES=J("cites")||{chapters:{},templates:{}}, REF=J("reference")||{sections:[]}, CHECK=J("check")||{};
+const NAMES=BP.chapterNames||{}, LET="ABCDEFGH", $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const TYPES={mcq:["☑️","Choice"],blank:["🧩","Program gaps"],cloze:["✏️","Sentence gaps"],match:["🔗","Matching"],order:["🔢","Ordering"]};
+const chName=c=>NAMES[c]||("Chapter "+c);
+const KW=/^(import|from|as|def|return|for|in|if|elif|else|while|with|try|except|finally|global|not|and|or|is|None|True|False|print|class|pass|break|continue)$/;
+function hl(code,cur){
+ const lines=String(code).split("\n");
+ return lines.map((ln,i)=>{let o="",m;const re=/(#[^\n]*)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(\[\[\d+\]\])|(\b\d+\b)|([A-Za-z_]\w*)|([\s\S])/g;
+  while((m=re.exec(ln))){if(m[1])o+='<span class="cm">'+esc(m[1])+"</span>";else if(m[2])o+='<span class="st">'+esc(m[2])+"</span>";else if(m[3])o+='<span class="gap">'+m[3].replace(/\[\[(\d+)\]\]/,"[$1]")+"</span>";else if(m[4])o+='<span class="nu">'+m[4]+"</span>";else if(m[5])o+=KW.test(m[5])?'<span class="kw">'+m[5]+"</span>":m[5];else o+=esc(m[6])}
+  return cur===i+1?'<span class="cur">'+o+"</span>":o}).join("\n");
+}
+// ---------- random source for whole papers: an exam code rebuilds the same paper ----------
+let state=null, timerId=null, endAt=0, view="exam", sub="build", subsub=null, selPart=null, bankItem=null, fs=16;
+const shuf=(a,R)=>R.shuffle(a);
+// ---------- browser Python in a worker (the same runtime as the chapter pages) ----------
+const PYODIDE_BASE="https://cdn.jsdelivr.net/pyodide/v0.28.2/full/";
+const PY_BOOT=`
+import sys, io, os, json, shutil
+import threading as _th, concurrent.futures as _cf
+def _start(self):
+    if getattr(self, '_shim_started', False):
+        raise RuntimeError('threads can only be started once')
+    self._shim_started = True
+    self.run()
+_th.Thread.start = _start
+_th.Thread.join = lambda self, timeout=None: None
+_th.Thread.is_alive = lambda self: False
+class _Pool:
+    def __init__(self, max_workers=None, **kw): pass
+    def submit(self, fn, *a, **kw):
+        f = _cf.Future()
+        try: f.set_result(fn(*a, **kw))
+        except BaseException as e: f.set_exception(e)
+        return f
+    def map(self, fn, *its): return [fn(*a) for a in zip(*its)]
+    def shutdown(self, wait=True, **kw): pass
+    def __enter__(self): return self
+    def __exit__(self, *a): self.shutdown()
+_cf.ThreadPoolExecutor = _Pool
+def _rep(v):
+    try: r = repr(v)
+    except Exception: r = '?'
+    return r if len(r) <= 80 else r[:77] + '...'
+def _exam_run(payload):
+    P = json.loads(payload)
+    base = '/home/pyodide/_exam_run'
+    os.chdir('/home/pyodide'); shutil.rmtree(base, ignore_errors=True); os.makedirs(base)
+    for n, t in P.get('files', {}).items():
+        p = os.path.join(base, n); os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w') as f: f.write(t)
+    for d in P.get('dirs', []): os.makedirs(os.path.join(base, d), exist_ok=True)
+    os.chdir(base)
+    out = io.StringIO(); steps = []; err = None
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != '<exam>': return tr
+        if event in ('line', 'return') and len(steps) < 500:
+            vs = {k: [type(v).__name__, _rep(v)] for k, v in frame.f_locals.items() if not k.startswith('_') and not callable(v) and type(v).__name__ != 'module'}
+            steps.append({'line': frame.f_lineno, 'event': event, 'fn': frame.f_code.co_name, 'vars': vs, 'out': out.getvalue()})
+        return tr
+    old = sys.stdout; sys.stdout = out
+    try:
+        code = compile(P['code'], '<exam>', 'exec')
+        if P.get('trace'): sys.settrace(tr)
+        exec(code, {'__name__': '__main__'})
+    except BaseException as e:
+        err = type(e).__name__ + ': ' + str(e)
+    finally:
+        sys.settrace(None); sys.stdout = old; os.chdir('/home/pyodide')
+    return json.dumps({'out': out.getvalue(), 'error': err, 'steps': steps, 'truncated': len(steps) >= 500})
+`;
+const WORKER_SRC=`let py=null;importScripts('${PYODIDE_BASE}pyodide.js');
+const boot=(async()=>{py=await loadPyodide({indexURL:'${PYODIDE_BASE}'});py.runPython(${JSON.stringify(PY_BOOT)});})();
+onmessage=async e=>{const {id,payload}=e.data;try{await boot;py.globals.set('_payload',payload);const r=py.runPython('_exam_run(_payload)');postMessage({id,result:r})}catch(err){postMessage({id,error:String(err&&err.message||err)})}};`;
+let worker=null, wid=0; const waits={};
+function pyWorker(){if(!worker){worker=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:"text/javascript"})));worker.onmessage=e=>{const w=waits[e.data.id];if(!w)return;delete waits[e.data.id];clearTimeout(w.t);e.data.error?w.no(new Error(e.data.error)):w.ok(JSON.parse(e.data.result))}}return worker}
+function runPy(code,files,dirs,trace){return new Promise((ok,no)=>{const id=++wid;waits[id]={ok,no,t:setTimeout(()=>{delete waits[id];try{worker.terminate()}catch(e){}worker=null;no(new Error("The program took longer than 90 seconds (loading Python included) and was stopped."))},90000)};pyWorker().postMessage({id,payload:JSON.stringify({code,files:files||{},dirs:dirs||[],trace:!!trace})})})}
+const usesThreads=c=>/threading|concurrent\.futures/.test(c||"");
+const THREAD_NOTE="Your browser's Python cannot start threads, so here each thread runs to the end when it is started and a pool runs each job when it is submitted. For this program, which joins its threads (or reads every result) before using what they made, that gives the same output as real Python, as the generator's check proved for every instance.";
+// ---------- citations ----------
+function citesHTML(it){
+ const c=it.ch[0], C=CITES.chapters[c]||{}, T=CITES.templates[it.tid]||null; let h='<ul class="cites">';
+ if(T){T.slides.forEach(s=>{h+='<li>📊 <a href="'+esc(C.deck_url||"#")+'" target="_blank" rel="noopener">'+esc(chName(c))+" lecture deck, slide "+s[0]+"</a>: "+esc(s[1])+"</li>"});
+  T.sections.forEach(s=>{h+='<li>🌐 <a href="'+esc((C.page_url||"#")+"#c="+encodeURIComponent(s[0]))+'" target="_blank" rel="noopener">'+esc(chName(c))+" page, section "+esc(s[1])+"</a></li>"})}
+ else{if(C.deck_url)h+='<li>📊 <a href="'+esc(C.deck_url)+'" target="_blank" rel="noopener">'+esc(chName(c))+" lecture deck</a></li>";if(C.page_url)h+='<li>🌐 <a href="'+esc(C.page_url+(it.concept?"#c="+encodeURIComponent(it.concept):""))+'" target="_blank" rel="noopener">'+esc(chName(c))+" page"+(it.concept?", section "+esc(it.concept.replace(/([a-z])([A-Z])/g,"$1 $2")):"")+"</a></li>"}
+ (it.docs||[]).forEach(d=>{h+='<li>📘 <a href="'+esc(d[1])+'" target="_blank" rel="noopener">'+esc(d[0])+"</a></li>"});
+ return h+"</ul>"+'<p class="note">The deck and page links open the files in the course\'s public repository; a page section opens when the page itself is opened in a browser.</p>';
+}
+// ---------- making a paper ----------
+function bankFor(ch){return BANK.items.filter(b=>b.ch[0]===ch)}
+function tplsFor(type,ch){return G.templates.filter(t=>t.type===type&&t.ch[0]===ch)}
+function fromBank(b,R){const idx=R.shuffle(b.options.map((_,i)=>i)),c=b.ch[0];return Object.assign({},b,{tid:null,options:idx.map(i=>b.options[i]),answer:idx.indexOf(b.answer),out:b.options[b.answer],docs:[["Automate the Boring Stuff with Python, 3rd edition, chapter "+c,"https://automatetheboringstuff.com/3e/chapter"+c+".html"]]})}
+function newItem(type,chs,used,R){
+ // every chosen chapter has the same chance; a chapter with templates gives a new instance, one without gives a chapter question;
+ // a paper never holds two items on the same course point (used.pts), so no item cues another's answer: an instance that would repeat
+ // a point is set aside and another template or chapter is tried
+ used.pts=used.pts||{};const tried={};const free=t=>!used[t.id]&&!tried[t.id]&&!(t.pt&&used.pts[t.pt]);
+ for(let attempt=0;attempt<40;attempt++){
+  let cand=chs.filter(c=>tplsFor(type,c).some(free)||(type==="mcq"&&bankFor(c).some(b=>!used[b.id])));
+  if(!cand.length)return null;
+  const c=R.pick(cand), ts=tplsFor(type,c).filter(free), bs=type==="mcq"?bankFor(c).filter(b=>!used[b.id]):[];
+  const useT=ts.length&&(!bs.length||R.next()<0.75);
+  if(!useT){const b=R.pick(bs);used[b.id]=1;return fromBank(b,R)}
+  const t=R.pick(ts);let it=null;
+  for(let k=0;k<6&&!it;k++){const x=G.make(t,R.int(1,2e9),used.pts);if(!(x.pt||[]).some(q=>used.pts[q]))it=x}
+  if(!it){tried[t.id]=1;continue}
+  used[t.id]=1;(it.pt||[]).forEach(q=>used.pts[q]=1);return it}
+ return null;
+}
+function prep(p,R){const it=p.it;
+ if(it.type==="blank"||it.type==="cloze"){p.order=R.shuffle(it.bank.map((_,i)=>i));p.codes=R.shuffle([11,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,28,29]).slice(0,it.bank.length)}
+ else if(it.type==="order"){p.order=R.shuffle(it.steps.map((_,i)=>i))}}
+function buildPaper(code,chs,half){
+ const R=G.RNG(code), used={}, paper=[], short=[];
+ BP.questions.slice(0,half?2:4).forEach((q,qi)=>{const parts=[];
+  q.parts.forEach(p=>{const pts=Array.isArray(p.points)?p.points:[p.points];
+   for(let k=0;k<p.n;k++){let it=newItem(p.type,chs,used,R);
+    if(!it&&p.type!=="mcq"){short.push(TYPES[p.type][1]);const need=p.type==="blank"?4:p.type==="cloze"?2:3,each=Math.floor(p.points/need);
+     for(let x=0;x<need;x++){const m=newItem("mcq",chs,used,R);if(m)parts.push({it:m,points:x===need-1?p.points-each*(need-1):each})}continue}
+    if(it)parts.push({it,points:pts[k]||pts[0]})}});
+  paper.push({n:qi+1,title:q.title,line:q.line,parts})});
+ paper.forEach(q=>q.parts.forEach((p,k)=>{p.label=q.n+String.fromCharCode(97+k);prep(p,R)}));
+ return {paper,short};
+}
+// ---------- rendering a part ----------
+function answerArea(p,done){
+ const it=p.it,name="a"+p.label;let h="";
+ if(it.type==="mcq"){h+='<div class="opts">';it.options.forEach((o,k)=>{let cls="";if(done){if(k===it.answer)cls="right";else if(p.given&&+p.given[0]===k)cls="wrong"}h+='<label class="'+cls+'"><input type="radio" name="'+name+'" value="'+k+'"'+(done?" disabled":"")+(p.given&&+p.given[0]===k?" checked":"")+'><span class="l">'+LET[k]+")</span><pre>"+esc(o)+"</pre></label>"});h+="</div>"}
+ else if(it.type==="blank"||it.type==="cloze"){
+  if(it.text)h+="<p>"+esc(it.text).replace(/\[\[(\d+)\]\]/g,'<b style="color:var(--warm)">[$1]</b>')+"</p>";
+  h+='<div class="bank">'+p.order.map((bi,k)=>"<span><b>"+p.codes[k]+"</b>"+esc(it.bank[bi])+"</span>").join("")+"</div>";
+  h+='<table class="grid">'+it.answer.map((a,g)=>"<tr><td>Gap ["+(g+1)+"]</td><td>"+(done?unitResult(p,g):'<select name="'+name+"-"+g+'"><option value="">code</option>'+p.order.map((bi,k)=>'<option value="'+bi+'">'+p.codes[k]+"</option>").join("")+"</select>")+"</td></tr>").join("")+"</table>"}
+ else if(it.type==="match"){
+  h+='<table class="grid">'+it.responses.map((r,k)=>"<tr><td><b>"+LET[k]+")</b></td><td>"+esc(r)+"</td></tr>").join("")+"</table>";
+  h+='<table class="grid">'+it.premises.map((pr,i)=>"<tr><td>"+(i+1)+". "+esc(pr)+"</td><td>"+(done?unitResult(p,i):'<select name="'+name+"-"+i+'"><option value="">letter</option>'+it.responses.map((_,k)=>'<option value="'+LET[k]+'">'+LET[k]+"</option>").join("")+"</select>")+"</td></tr>").join("")+"</table>"}
+ else if(it.type==="order"){
+  h+='<table class="grid">'+p.order.map(si=>"<tr><td>"+(it.code_order?"<code>"+esc(it.steps[si])+"</code>":esc(it.steps[si]))+"</td><td>"+(done?unitResult(p,si):'<select name="'+name+"-"+si+'"><option value="">place</option>'+it.steps.map((_,x)=>'<option value="'+(x+1)+'">'+(x+1)+"</option>").join("")+"</select>")+"</td></tr>").join("")+"</table>"}
+ return h;
+}
+function rightText(p,i){const it=p.it;
+ if(it.type==="mcq")return LET[it.answer]+") "+it.options[it.answer];
+ if(it.type==="blank"||it.type==="cloze"){const bi=it.answer[i];return p.codes[p.order.indexOf(bi)]+" "+it.bank[bi]}
+ if(it.type==="match")return it.answer[i]+") "+it.responses[LET.indexOf(it.answer[i])];
+ if(it.type==="order")return "place "+(i+1);}
+function givenText(p,i){const it=p.it,g=p.given?p.given[i]:"";if(g===""||g==null)return "no answer";
+ if(it.type==="mcq")return LET[+g]+") "+it.options[+g];
+ if(it.type==="blank"||it.type==="cloze")return p.codes[p.order.indexOf(+g)]+" "+it.bank[+g];
+ if(it.type==="match")return g+") "+it.responses[LET.indexOf(g)];
+ return "place "+g;}
+function unitOK(p,i){const it=p.it,g=p.given?p.given[i]:"";if(g===""||g==null)return false;
+ if(it.type==="mcq")return +g===it.answer;if(it.type==="blank"||it.type==="cloze")return +g===it.answer[i];if(it.type==="match")return g===it.answer[i];return +g===i+1}
+function unitResult(p,i){return (unitOK(p,i)?'<span class="ok">✔ </span>':'<span class="bad">✘ </span>')+esc(givenText(p,i))+(unitOK(p,i)?"":'<br><span class="note">Right: '+esc(rightText(p,i))+"</span>")}
+function units(it){return it.type==="mcq"?1:it.type==="match"?it.premises.length:it.type==="order"?it.steps.length:it.answer.length}
+function partHTML(p,done){const it=p.it;
+ return '<div class="part" id="part-'+p.label+'"><div><span class="lbl">'+p.label+")</span>"+esc(it.stem)+'<span class="pts">('+(done?p.got+" of ":"")+p.points+" points)</span>"+'<button class="det" data-card="'+p.label+'">🔍 Details</button></div>'+(it.code?'<pre class="code">'+hl(it.code)+"</pre>":"")+answerArea(p,done)+"</div>"}
+// ---------- marking ----------
+function collect(){state.paper.forEach(q=>q.parts.forEach(p=>{const it=p.it,n="a"+p.label;
+ if(it.type==="mcq"){const c=document.querySelector('[name="'+n+'"]:checked');p.given=[c?c.value:""]}
+ else if(it.type==="order"){p.given=it.steps.map((_,si)=>{const e=document.querySelector('[name="'+n+"-"+si+'"]');return e?e.value:""})}
+ else{p.given=Array.from({length:units(it)},(_,i)=>{const e=document.querySelector('[name="'+n+"-"+i+'"]');return e?e.value:""})}}))}
+function mark(){let tot=0,max=0;const by={};state.paper.forEach(q=>{q.got=0;q.max=0;q.parts.forEach(p=>{const u=units(p.it),per=p.points/u;let g=0;for(let i=0;i<u;i++)if(unitOK(p,i))g+=per;p.got=Math.round(g*100)/100;q.got+=p.got;q.max+=p.points;const c=p.it.ch[0];by[c]=by[c]||{g:0,m:0};by[c].g+=p.got;by[c].m+=p.points});tot+=q.got;max+=q.max});return {tot:Math.round(tot*10)/10,max,by}}
+// ---------- menus (three levels) ----------
+const VIEWS=[["exam","📝 Exam"],["bank","🗂 Question bank"],["study","📖 Study"],["about","ℹ️ About"]];
+const SUBS={exam:[["build","⚙️ Build"],["take","✍️ Take"],["results","📊 Results"]],bank:Object.keys(TYPES).map(k=>[k,TYPES[k][0]+" "+TYPES[k][1]]),study:[["ref","📚 Reference"],["play","▶️ Playground"]],about:[["how","📘 How it works"],["checks","🧪 Checks and sources"]]};
+function subsubsFor(){
+ if(view==="exam"&&(sub==="take"||sub==="results")&&state)return state.paper.map(q=>["q"+q.n,"Question "+q.n]);
+ if(view==="bank")return G.templates.filter(t=>t.type===sub).map(t=>[t.id,t.title]);
+ return [];}
+function enabled(v,s){if(v!=="exam")return true;if(s==="take")return !!state&&!state.done;if(s==="results")return !!state&&state.done;return true}
+function paintMenus(){
+ $("#views").innerHTML=VIEWS.map(([k,l])=>'<button data-v="'+k+'" class="'+(k===view?"on":"")+'">'+l+"</button>").join("");
+ $("#subs").innerHTML=SUBS[view].map(([k,l])=>'<button data-s="'+k+'" class="'+(k===sub?"on":"")+'"'+(enabled(view,k)?"":" disabled")+">"+l+"</button>").join("");
+ const ss=subsubsFor();$("#subsubs").innerHTML=ss.map(([k,l])=>'<button data-ss="'+k+'" class="'+(k===subsub?"on":"")+'">'+esc(l)+"</button>").join("");$("#subsubs").hidden=!ss.length;
+ $("#crumb").textContent=[VIEWS.find(v=>v[0]===view)[1],(SUBS[view].find(s=>s[0]===sub)||[])[1],(ss.find(s=>s[0]===subsub)||[])[1]].filter(Boolean).join("  ›  ");
+}
+function go(v,s,ss){if(v!==view||s!==sub){$("#card").hidden=true;document.querySelector(".shell").classList.add("nocard")}view=v;sub=s||SUBS[v][0][0];subsub=ss||null;if(view==="bank"&&!subsub){subsub=G.templates.find(t=>t.type===sub).id}paintMenus();paintTree();render()}
+$("#views").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)};
+$("#subs").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)go(view,b.dataset.s)};
+$("#subsubs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(view==="bank"){bankItem=null;go("bank",sub,b.dataset.ss)}else{subsub=b.dataset.ss;paintMenus();const el=document.getElementById(subsub);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}};
+// ---------- explorer ----------
+const OPEN={exam:1,bank:1,study:1};
+function node(key,icon,label,kids,sel,act){const has=kids&&kids.length,open=OPEN[key];return '<li><div class="'+(sel?"sel":"")+'" data-act="'+esc(act||"")+'" data-key="'+esc(key)+'"><span class="tw">'+(has?(open?"▾":"▸"):"")+"</span>"+icon+" "+esc(label)+"</div>"+(has&&open?"<ul>"+kids.join("")+"</ul>":"")+"</li>"}
+function paintTree(){
+ const ex=[];if(state){state.paper.forEach(q=>{OPEN["q"+q.n]=OPEN["q"+q.n]!==0?1:0;ex.push(node("q"+q.n,"📁","Question "+q.n+(state.done?" · "+Math.round(q.got*10)/10+"/"+q.max:""),q.parts.map(p=>{const st=state.done?(p.got===p.points?"✅":p.got>0?"🟡":"❌"):(TYPES[p.it.type][0]);return node("p"+p.label,st,p.label+") "+TYPES[p.it.type][1]+" · "+chName(p.it.ch[0]).replace(/:.*/,""),null,selPart===p.label,"part:"+p.label)}),false,"q:"+q.n))})}
+ const bk=Object.keys(TYPES).map(k=>node("t"+k,TYPES[k][0],TYPES[k][1],G.templates.filter(t=>t.type===k).map(t=>node("x"+t.id,"📄",t.title,null,view==="bank"&&subsub===t.id,"tpl:"+k+":"+t.id)),view==="bank"&&sub===k,"type:"+k));
+ const st=[node("sref","📚","Reference",null,view==="study"&&sub==="ref","study:ref"),node("splay","▶️","Playground",null,view==="study"&&sub==="play","study:play")];
+ $("#tree").innerHTML="<ul>"+node("exam","📝",state?"My exam · code "+state.code:"My exam",state?ex:[node("eb","⚙️","Build a paper",null,view==="exam","exam:build")],false,"exam:"+(state?(state.done?"results":"take"):"build"))+node("bank","🗂","Question bank",bk,false,"bank")+node("study","📖","Study",st,false,"study:ref")+"</ul>";
+}
+$("#tree").onclick=e=>{const d=e.target.closest("div[data-key]");if(!d)return;const k=d.dataset.key,a=d.dataset.act;
+ if(e.target.classList.contains("tw")){OPEN[k]=OPEN[k]?0:1;paintTree();return}
+ const [x,y,z]=a.split(":");
+ if(x==="part"){const p=findPart(y);if(p){if(view!=="exam"||(sub!=="take"&&sub!=="results"))go("exam",state.done?"results":"take");selPart=y;openCard(p);const el=document.getElementById("part-"+y);if(el){document.querySelectorAll(".part.focus").forEach(n=>n.classList.remove("focus"));el.classList.add("focus");el.scrollIntoView({behavior:"smooth",block:"center"})}paintTree()}}
+ else if(x==="q"){go("exam",state.done?"results":"take","q"+y);const el=document.getElementById("q"+y);if(el)el.scrollIntoView({behavior:"smooth"})}
+ else if(x==="exam")go("exam",y);else if(x==="type"){bankItem=null;go("bank",y)}else if(x==="tpl"){bankItem=null;go("bank",y,z)}else if(x==="study")go("study",y);else if(x==="bank")go("bank");
+ $("#tree").classList.remove("open");$("#exploreBtn").setAttribute("aria-expanded","false")};
+$("#exploreBtn").onclick=()=>{const o=$("#tree").classList.toggle("open");$("#exploreBtn").setAttribute("aria-expanded",o?"true":"false")};
+function findPart(l){if(!state)return null;for(const q of state.paper)for(const p of q.parts)if(p.label===l)return p;return null}
+// ---------- the detail card ----------
+function openCard(p,practice){
+ const it=p.it,show=practice||(state&&state.done&&!practice);const c=$("#card");c.hidden=false;document.querySelector(".shell").classList.remove("nocard");
+ let h='<button class="iconbtn closecard" id="cardClose" aria-label="Close the details">✕</button><h2>'+(p.label?p.label+") ":"")+esc(TYPES[it.type][1])+'</h2><div class="note">'+esc(chName(it.ch[0]))+(it.ch.length>1?" with "+it.ch.slice(1).map(chName).join(", "):"")+(it.tid?'<span class="pill">new variant from a template</span>':'<span class="pill">chapter question</span>')+"</div>";
+ h+="<p>"+esc(it.stem)+"</p>";if(it.code)h+='<pre class="code" id="cardCode">'+hl(it.code)+"</pre>";
+ if(!show){h+='<p class="note">The right answer, the reasoning, the sources and running the program open after you finish the exam.</p>';c.innerHTML=h;$("#cardClose").onclick=closeCard;return}
+ if(p.given){h+="<h3>Your answers</h3><table class=\"grid\">";for(let i=0;i<units(it);i++)h+="<tr><td>"+unitResult(p,i)+"</td></tr>";h+="</table>"}
+ else{h+="<h3>Right answer</h3><table class=\"grid\">";for(let i=0;i<units(it);i++){const lab=it.type==="match"?(i+1)+". "+esc(it.premises[i]):it.type==="order"?esc(it.steps[i]):it.type==="mcq"?"":"Gap ["+(i+1)+"]";h+="<tr><td>"+lab+"</td><td>"+esc(rightText(p,i))+"</td></tr>"}h+="</table>"}
+ if(it.why)h+='<h3>Why</h3><div class="why">'+esc(it.why)+"</div>";
+ h+="<h3>Sources</h3>"+citesHTML(it);
+ const runnable=it.code&&(it.type==="mcq"||it.type==="blank")||it.code_order;
+ if(runnable){h+='<h3>Run it</h3><div class="row"><button class="btn" id="cRun">▶ Run</button><button class="btn alt" id="cTrace">🎬 Step through</button><button class="btn alt" id="cPlay">✏️ Open in the playground</button></div>'+(usesThreads(fullCode(p))?'<p class="note">'+esc(THREAD_NOTE)+"</p>":"")+'<div id="cOut"></div>'}
+ c.innerHTML=h;$("#cardClose").onclick=closeCard;
+ if(runnable){$("#cRun").onclick=()=>runInto(fullCode(p),it,"#cOut",false);$("#cTrace").onclick=()=>runInto(fullCode(p),it,"#cOut",true);$("#cPlay").onclick=()=>{PLAY={code:fullCode(p),files:it.files||{},dirs:it.dirs||[]};go("study","play")}}
+}
+function fullCode(p){const it=p.it;if(it.type==="blank")return it.code.replace(/\[\[(\d+)\]\]/g,(m,n)=>it.bank[it.answer[+n-1]]);if(it.code_order)return it.steps.join("\n");return it.code}
+function closeCard(){$("#card").hidden=true;document.querySelector(".shell").classList.add("nocard");selPart=null;paintTree()}
+async function runInto(code,it,sel,trace){
+ const box=$(sel);box.innerHTML='<p class="note">Starting Python in your browser (the first run loads it, which takes a few seconds)...</p>';
+ try{const r=await runPy(code,it&&it.files,it&&it.dirs,trace);
+  if(!trace){box.innerHTML='<div class="note">Output</div><div class="out">'+esc(r.out||"")+(r.error?"\n"+esc(r.error):"")+"</div>";return}
+  stepper(box,code,r)}catch(e){box.innerHTML='<p class="bad">'+esc(e.message)+'</p><p class="note">Python runs from a public CDN; without a connection the program cannot run here, and the answers and reasoning above still hold.</p>'}}
+function stepper(box,code,r){
+ const S=r.steps.filter(s=>s.event==="line"||s.event==="return");if(!S.length){box.innerHTML='<div class="out">'+esc(r.out+(r.error?"\n"+r.error:""))+"</div>";return}
+ let i=0;function paint(){const s=S[i];box.innerHTML='<div class="row"><button class="btn alt" id="sPrev">◀</button><input type="range" id="sRange" min="0" max="'+(S.length-1)+'" value="'+i+'" style="flex:1"><button class="btn alt" id="sNext">▶</button><span class="note">step '+(i+1)+" of "+S.length+(r.truncated?" (first 500)":"")+'</span></div><pre class="code">'+hl(code,s.line)+'</pre><div class="note">Line '+s.line+(s.fn!=="<module>"?" in "+esc(s.fn)+"()":"")+(s.event==="return"?", returning":"")+'</div><table class="grid vars">'+Object.entries(s.vars).map(([k,v])=>"<tr><td>"+esc(k)+"</td><td>"+esc(v[0])+"</td><td>"+esc(v[1])+"</td></tr>").join("")+'</table><div class="note">Output so far</div><div class="out">'+esc(s.out)+(i===S.length-1&&r.error?"\n"+esc(r.error):"")+"</div>";
+  box.querySelector("#sPrev").onclick=()=>{if(i>0){i--;paint()}};box.querySelector("#sNext").onclick=()=>{if(i<S.length-1){i++;paint()}};box.querySelector("#sRange").oninput=e=>{i=+e.target.value;paint()}}
+ paint();}
+// ---------- views ----------
+let PLAY=null;
+function render(){
+ const m=$("#main");
+ if(view==="exam"&&sub==="build"){m.innerHTML=buildHTML();wireBuild();return}
+ if(view==="exam"&&sub==="take"){m.innerHTML=state.paper.map(q=>'<div class="q" id="q'+q.n+'"><h3>Question '+q.n+": "+esc(q.title)+'</h3><div class="note">'+esc(q.line)+"</div>"+q.parts.map(p=>partHTML(p,false)).join("")+"</div>").join("")+'<div class="row"><button class="btn" id="finish">Finish and see my results</button><span class="note">Exam code '+state.code+"</span></div>";
+  restoreGiven();$("#finish").onclick=finish;m.onchange=()=>{collect()};return}
+ if(view==="exam"&&sub==="results"){m.innerHTML=resultsHTML();wireResults();return}
+ if(view==="bank"){m.innerHTML=bankHTML();wireBank();return}
+ if(view==="study"&&sub==="ref"){m.innerHTML='<div class="box ref"><h2>Reference</h2><p class="note">What the main calls of the chapters do, with short examples. On the final, a reference page is printed with the paper.</p>'+REF.sections.map(s=>"<h3>"+esc(s.title)+'</h3><table class="grid">'+s.rows.map(r=>"<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td><td>"+esc(r[2]||"")+"</td></tr>").join("")+"</table>").join("")+"</div>";return}
+ if(view==="study"&&sub==="play"){const P=PLAY||{code:"import re\nfound = re.findall(r'\\d+', 'a1 b22 c333')\nfor x in found:\n    print(x, len(x))",files:{},dirs:[]};
+  m.innerHTML='<div class="box"><h2>Playground</h2><p class="note">Write or change a program, then run it or step through it line by line with its variables and output. It runs in your browser\'s Python 3.13.</p><textarea class="play" id="pCode" spellcheck="false">'+esc(P.code)+'</textarea><div class="row"><button class="btn" id="pRun">▶ Run</button><button class="btn alt" id="pTrace">🎬 Step through</button>'+(Object.keys(P.files||{}).length?'<span class="note">Starting files: '+esc(Object.keys(P.files).join(", "))+"</span>":"")+'</div><p class="note" id="pThreads"></p><div id="pOut"></div></div>';
+  const upd=()=>{$("#pThreads").textContent=usesThreads($("#pCode").value)?"Threads run one after another in the browser: each runs to the end when it is started. A program whose output depends on two threads running at the same time will not show that here.":""};upd();$("#pCode").oninput=upd;
+  $("#pRun").onclick=()=>runInto($("#pCode").value,P,"#pOut",false);$("#pTrace").onclick=()=>runInto($("#pCode").value,P,"#pOut",true);return}
+ if(view==="about"&&sub==="how"){m.innerHTML='<div class="box"><h2>How the generator works</h2><p>Every build makes a new paper in the final\'s shape: four questions of 25 points. Question 1 has six choice parts; question 2 fills the gaps of a program and of a sentence; question 3 matches five items and adds two choice parts; question 4 puts five steps in order and adds two choice parts.</p><p>Most parts come from question templates. A template keeps the kind of reasoning a part asks for and draws new names, data, values and the asked-for result each time, so two builds almost never share a part. The midterm chapters also add the practice questions of their chapter pages. Each paper has an exam code: entering the same code rebuilds the same paper.</p><p>After you finish, every part shows your answer, the right answer, why it is right, and where to read about it: the lecture slides, the chapter page section and the Python documentation or the textbook. A program can be run, or stepped through line by line, in your browser\'s Python.</p><p class="note">These are practice questions written for the course. They are not the questions of the final.</p></div>';return}
+ if(view==="about"&&sub==="checks"){m.innerHTML='<div class="box"><h2>Checks and sources</h2><p>Before this page was built, many instances of every template were generated and run in real Python. Each choice part\'s program had to print the answer the template computed; each gap or ordering program had exactly one filling or order that works; each thread program gave the same output when its threads ran one after another, as they do in the browser; and no instance came close to a question of the final, which this page does not hold.</p><p class="note">Check record: '+esc(CHECK.verified||"")+'</p><p>The decks and pages cited are the course\'s own files in its public repository; the external sources are the Python documentation and the textbook\'s free online edition.</p></div>';return}
+}
+function buildHTML(){return '<div class="box"><h2>Build your own final</h2><p>Each build makes a new paper in the final\'s shape. You see your answers, the right answers, why, and where to read more only after you finish, and you can build as many papers as you like.</p><p class="note">These are practice questions written for the course. They are not the questions of the final.</p></div>'
+ +'<div class="box"><h2>Chapters</h2><div class="chips" id="chs">'+BANK.chapters.map(c=>'<label><input type="checkbox" value="'+c+'" checked> '+esc(chName(c))+"</label>").join("")+'</div><div class="row"><button class="btn alt" id="all">All</button><button class="btn alt" id="none">None</button></div></div>'
+ +'<div class="box"><h2>Length, time and code</h2><div class="row"><label><input type="radio" name="len" value="full" checked> Full paper: four questions, 100 points</label><label><input type="radio" name="len" value="half"> Half paper: questions 1 and 2, 50 points</label></div><div class="row"><label><input type="checkbox" id="timed" checked> Timed: 60 minutes for the full paper, 30 for the half</label></div><div class="row"><label>Exam code <input type="number" id="code" placeholder="new" style="width:9em"></label><span class="note">Leave it empty for a new paper, or enter a code to rebuild that paper.</span></div><div class="row"><button class="btn" id="go">Build my exam</button><span class="note" id="buildmsg"></span></div></div>'}
+function wireBuild(){$("#all").onclick=()=>document.querySelectorAll("#chs input").forEach(i=>i.checked=true);$("#none").onclick=()=>document.querySelectorAll("#chs input").forEach(i=>i.checked=false);
+ $("#go").onclick=()=>{const chs=[...document.querySelectorAll("#chs input:checked")].map(i=>+i.value);if(!chs.length){$("#buildmsg").textContent="Choose at least one chapter.";return}
+  const half=document.querySelector("input[name=len]:checked").value==="half",code=+($("#code").value||Math.floor(Math.random()*9e8)+1e8);
+  const timed=$("#timed").checked,b=buildPaper(code,chs,half);state={code,chs,half,timed,paper:b.paper,done:false,started:Date.now()};closeCard();
+  $("#buildmsg").textContent=b.short.length?"The chosen chapters have no "+b.short.join(", ")+" templates, so choice parts take their points.":"";
+  startTimer(half?BP.minutes/2:BP.minutes);go("exam","take")}}
+function restoreGiven(){state.paper.forEach(q=>q.parts.forEach(p=>{if(!p.given)return;const it=p.it,n="a"+p.label;
+ if(it.type==="mcq"){const e=document.querySelector('[name="'+n+'"][value="'+p.given[0]+'"]');if(e)e.checked=true}
+ else if(it.type==="order")it.steps.forEach((_,si)=>{const e=document.querySelector('[name="'+n+"-"+si+'"]');if(e)e.value=p.given[si]||""});
+ else p.given.forEach((v,i)=>{const e=document.querySelector('[name="'+n+"-"+i+'"]');if(e)e.value=v||""})}))}
+function finish(auto){const fb=$("#finish");if(auto!==true&&fb&&!fb.dataset.sure){fb.dataset.sure="1";fb.textContent="Click again to finish: answers cannot be changed after this";setTimeout(()=>{if(fb){delete fb.dataset.sure;fb.textContent="Finish and see my results"}},5000);return}
+ collect();state.done=true;state.auto=auto===true;state.mins=Math.round((Date.now()-state.started)/60000);state.result=mark();stopTimer();go("exam","results")}
+function resultsHTML(){const r=state.result;let h='<div class="box"><div class="score">'+r.tot+" / "+r.max+'</div><div class="bar"><i style="width:'+(100*r.tot/r.max)+'%"></i></div><p class="note">'+(state.auto?"Time is up. ":"")+"You took about "+state.mins+" minute"+(state.mins===1?"":"s")+". Exam code "+state.code+'.</p><div class="row"><button class="btn" id="again">Build a new paper</button><button class="btn alt" id="retake">Take the same paper again</button></div></div>';
+ h+='<div class="box"><h2>By chapter</h2><table class="grid">'+Object.keys(r.by).sort((a,b)=>a-b).map(c=>{const x=r.by[c];return "<tr><td>"+esc(chName(c))+"</td><td>"+Math.round(x.g*10)/10+" / "+x.m+'</td><td style="width:40%"><div class="bar"><i style="width:'+(100*x.g/x.m)+'%"></i></div></td></tr>'}).join("")+"</table></div>";
+ h+=state.paper.map(q=>'<div class="q" id="q'+q.n+'"><h3>Question '+q.n+": "+Math.round(q.got*10)/10+" / "+q.max+"</h3>"+q.parts.map(p=>partHTML(p,true)+(p.it.why?'<div class="why">'+esc(p.it.why)+"</div>":"")).join("")+"</div>").join("");return h}
+function wireResults(){$("#again").onclick=()=>{state=null;closeCard();go("exam","build")};$("#retake").onclick=()=>{const b=buildPaper(state.code,state.chs,state.half);state={code:state.code,chs:state.chs,half:state.half,timed:state.timed,paper:b.paper,done:false,started:Date.now()};startTimer(state.half?BP.minutes/2:BP.minutes);closeCard();go("exam","take")}}
+function bankHTML(){const t=G.templates.find(x=>x.id===subsub)||G.templates.find(x=>x.type===sub);subsub=t.id;
+ if(!bankItem||bankItem.it.tid!==t.id){const R=G.RNG(Math.floor(Math.random()*2e9)),it=G.make(t,R.int(1,2e9)),p={it,points:"",label:""};prep(p,R);bankItem=p}
+ const p=bankItem,it=p.it;return '<div class="box"><h2>'+TYPES[t.type][0]+" "+esc(t.title)+'</h2><p class="note">'+esc(chName(t.ch[0]))+". Each click on New variant draws new names, data and values; the answer, the reasoning and the sources are shown at once.</p>"+'<div class="row"><button class="btn" id="newVar">🎲 New variant</button><button class="btn alt" id="showCard">🔍 Answer and sources</button></div></div><div class="q"><div class="part"><div>'+esc(it.stem)+"</div>"+(it.code?'<pre class="code">'+hl(it.code)+"</pre>":"")+answerArea(p,false)+"</div></div>"}
+function wireBank(){$("#newVar").onclick=()=>{bankItem=null;render();openCard(bankItem,true)};$("#showCard").onclick=()=>openCard(bankItem,true);openCard(bankItem,true)}
+$("#main").addEventListener("click",e=>{const b=e.target.closest("[data-card]");if(!b)return;const p=findPart(b.dataset.card);if(p){if(!state.done)collect();selPart=p.label;openCard(p);paintTree()}});
+// ---------- timer and text size ----------
+function startTimer(min){stopTimer();if(!state||!state.timed){return}const t=$("#timer");t.hidden=false;endAt=Date.now()+min*60000;tick();timerId=setInterval(tick,1000)}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null;$("#timer").hidden=true}
+function tick(){const s=Math.max(0,Math.round((endAt-Date.now())/1000)),t=$("#timer");t.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");t.classList.toggle("low",s<300);if(s<=0&&state&&!state.done){if(view==="exam"&&sub==="take")collect();finish(true)}}
+const setfs=v=>{fs=Math.max(13,Math.min(24,v));document.documentElement.style.setProperty("--fs",fs+"px")};
+$("#fsDown").onclick=()=>setfs(fs-1);$("#fsUp").onclick=()=>setfs(fs+1);
+go("exam","build");
+window.MOCK_FINAL={paper:()=>state};
+}
+</script>
+</body>
+</html>
