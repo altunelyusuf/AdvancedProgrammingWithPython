@@ -1,5 +1,7 @@
 # Handover Inbox
 
+**Closed on 2026-12-23.** Handovers for SEN0414 now go to the inbox of the course's own repository. Deliver nothing here. The log below this folder stays as history.
+
 This is where other sessions deliver handovers addressed to this repository (SEN0414 Advanced Programming, course materials).
 A session delivers into `pending/`; this repository's own session reviews and moves each file.
 
